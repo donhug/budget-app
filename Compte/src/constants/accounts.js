@@ -8,11 +8,12 @@
  * ces valeurs ici. Un taux ou un plafond saisi par l'utilisateur dans le
  * compte reste prioritaire (taux du Livret Jeune, plafond du PEA).
  * Un compte « Autre » n'a pas d'entrée ici (`catalogId: null`).
+ * L'ordre du tableau est celui du <select> : le liquide en tête (hors banque), puis livrets et placements.
  *
  * @type {Array<{
  *   id: string,
  *   label: string,
- *   kind: "livret" | "placement",
+ *   kind: "livret" | "placement" | "cash",
  *   ceiling: number | null,
  *   rate: number | null,
  *   rateEditable: boolean,
@@ -20,9 +21,11 @@
  * }>}
  * - `id` : identifiant stable, stocké dans le compte (`catalogId`). Ne jamais le modifier.
  * - `label` : nom affiché.
- * - `kind` : "livret" (solde, intérêts estimés) ou "placement" (montant versé, sans intérêts).
+ * - `kind` : "livret" (solde, intérêts estimés), "placement" (montant versé, sans intérêts)
+ *   ou "cash" (argent liquide : solde, ni plafond ni taux ; seul type à avoir des mouvements
+ *   internes, qui changent le compte sans toucher au budget du mois).
  * - `ceiling` : plafond en euros, `null` s'il n'y en a pas.
- * - `rate` : taux annuel en % (1.7 = 1,7 %), `null` pour un placement.
+ * - `rate` : taux annuel en % (1.7 = 1,7 %), `null` pour un placement ou le cash.
  *   Livret Jeune : taux minimum, modifiable par l'utilisateur.
  * - `rateEditable` : `true` si l'utilisateur peut modifier le taux (taux fixé par la banque).
  *   Le taux saisi est alors stocké dans le compte.
@@ -30,6 +33,15 @@
  *   Le plafond saisi est alors stocké dans le compte.
  */
 export const SAVINGS_CATALOG = [
+  {
+    id: "cash",
+    label: "Liquide",
+    kind: "cash",
+    ceiling: null,
+    rate: null,
+    rateEditable: false,
+    ceilingEditable: false,
+  },
   {
     id: "livretA",
     label: "Livret A",

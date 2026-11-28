@@ -122,7 +122,7 @@ function Savings() {
                 <p className={style.bigAmount}>{balance}</p>
               )}
               <p className={style.accountBalance}>
-                {account.kind === "livret" ? "Solde : " : "Montant versé : "}
+                {account.kind !== "placement" ? "Solde : " : "Montant versé : "}
                 {balance}
               </p>
             </>

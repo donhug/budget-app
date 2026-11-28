@@ -137,7 +137,7 @@ function CreateAccountModal({ onSubmit, onClose }) {
             onChange={(e) => setAccountCeiling(e.target.value)}
           />
         </div>
-        {accountKind !== "placement" && (
+        {accountKind !== "placement" && accountKind !== "cash" && (
           <div className={style.field}>
             <label htmlFor="rate">Taux</label>
             <input
