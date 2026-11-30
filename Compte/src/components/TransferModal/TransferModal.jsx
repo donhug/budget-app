@@ -107,7 +107,7 @@ function TransferModal({
           onClick={handleValidate}
           disabled={status !== "idle"}
         >
-          {status === "idle" && `${btnTitles}`}
+          {status === "idle" && `${btnTitle}`}
           {status === "loading" && <span className={style.spinner} />}
           {status === "success" && <span className={style.checkmark}>✓</span>}
         </button>

@@ -233,3 +233,16 @@ export function getListYears(startYear, endYear) {
   }
   return years;
 }
+
+/**
+ * Récupère la date du jour, en heure LOCALE (pas UTC : `toISOString()` donnerait
+ * la veille entre minuit et 1 h en France).
+ * Premier pas vers le modèle à dates (V3) : utilisée pour les mouvements internes du cash.
+ *
+ * @returns {string} la date du jour au format "YYYY-MM-DD" (ex : "2026-11-30")
+ */
+export function getToday() {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${getCurrentMonth()}-${day}`;
+}
