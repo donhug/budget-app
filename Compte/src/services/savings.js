@@ -43,10 +43,14 @@ export function getAccountCeiling(account) {
 
 /**
  * Calcule le solde d'un compte d'épargne : jamais stocké, toujours recalculé.
- * Solde = solde initial − somme des opérations du compte (tous les mois confondus).
- * Convention de signe (vue du compte courant) : un versement vaut −50 dans le budget,
+ * Solde = solde initial − somme des opérations du compte (tous les mois confondus)
+ *         + somme des mouvements internes (`account.movements`, compte Liquide).
+ * Opérations, signe vu du COMPTE COURANT : un versement vaut −50 dans le budget,
  * donc +50 sur le compte ; un retrait vaut +30 dans le budget, donc −30 sur le compte.
  * Les opérations sans `accountId` (dépenses, revenus) sont ignorées.
+ * Mouvements internes, signe vu du COMPTE lui-même (aucun effet sur le budget) :
+ * une dépense en espèces vaut −20, une entrée +50 → ils sont AJOUTÉS, pas soustraits.
+ * Un compte sans `movements` (créé avant les mouvements) compte comme une liste vide.
  *
  * @param {object} account - le compte d'épargne
  * @returns {number} - le solde du compte, en euros
@@ -62,7 +66,12 @@ export function getAccountBalance(account) {
     (total, operation) => total + operation.value,
     0,
   );
-  const accountBalance = account.initialBalance - sumOperation;
+  const movements = account.movements ?? [];
+  const sumMovements = movements.reduce(
+    (total, operation) => total + operation.value,
+    0,
+  );
+  const accountBalance = account.initialBalance - sumOperation + sumMovements;
   return accountBalance;
 }
 

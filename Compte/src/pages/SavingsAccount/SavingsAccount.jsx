@@ -1,7 +1,7 @@
 import style from "./SavingsAccount.module.css";
 import { useParams } from "react-router";
 import NotFound from "../NotFound/NotFound";
-import { getAccounts } from "../../services/storage";
+import { getAccounts, setAccounts } from "../../services/storage";
 import { useMemo, useState } from "react";
 import {
   getAccountCeiling,
@@ -13,7 +13,7 @@ import { useBudgetVersion } from "../../hooks/useBudgetVersion";
 import { formatBalance } from "../../utils/format";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa6";
 import TransferModal from "../../components/TransferModal/TransferModal";
-import { getCurrentMonth } from "../../utils/dates";
+import { getCurrentMonth, getToday } from "../../utils/dates";
 import { getOperations, setOperations } from "../../services/storage";
 function SavingsAccount() {
   const dataVersion = useBudgetVersion();
@@ -32,26 +32,54 @@ function SavingsAccount() {
   const formatCeiling = ceiling && formatBalance(ceiling);
   const balance = getAccountBalance(account);
   const balanceFormat = formatBalance(balance);
+  // Compte Liquide : « Versement » / « Retrait » prêtent à confusion (le distributeur
+  // VERSE dans le liquide), d'où des libellés propres au cash. Les modes ne changent pas.
+  const isCash = account.kind === "cash";
 
   function handleTransfer({ label, amount }) {
-    const autoLabel =
-      transferMode === "deposit"
-        ? `Versement vers ${account.name}`
-        : `Retrait depuis ${account.name}`;
-    const finalLabel = label.trim() === "" ? autoLabel : label;
-    const newOperation = {
-      id: crypto.randomUUID(),
-      ruleId: null,
-      label: finalLabel,
-      value: transferMode === "deposit" ? -amount : +amount,
-      type: transferMode === "deposit" ? "expense" : "income",
-      origin: "manual",
-      accountId: account.id,
+    const isInternal = transferMode === "spend" || transferMode === "receive";
+    const autoLabel = {
+      deposit: isCash ? "Retrait au distributeur" : `Versement vers ${account.name}`,
+      withdraw: isCash
+        ? "Dépôt d'espèces à la banque"
+        : `Retrait depuis ${account.name}`,
+      spend: "Dépense en espèces",
+      receive: "Entrée en espèces",
     };
-    const currentMonth = getCurrentMonth();
-    const currentOperations = getOperations(currentMonth);
-    const updatedManualOperations = [...currentOperations, newOperation];
-    setOperations(currentMonth, updatedManualOperations);
+    const finalLabel = label.trim() === "" ? autoLabel[transferMode] : label;
+
+    if (isInternal) {
+      const date = getToday();
+      const newMovement = {
+        id: crypto.randomUUID(),
+        date,
+        label: finalLabel,
+        value: transferMode === "spend" ? -amount : +amount,
+      };
+      const updatedAccounts = allAccounts.map((item) =>
+        item.id === account.id
+          ? {
+              ...item,
+              movements: [...(item.movements ?? []), newMovement],
+            }
+          : item,
+      );
+      setAccounts(updatedAccounts);
+    } else {
+      const newOperation = {
+        id: crypto.randomUUID(),
+        ruleId: null,
+        label: finalLabel,
+        value: transferMode === "deposit" ? -amount : +amount,
+        type: transferMode === "deposit" ? "expense" : "income",
+        origin: "manual",
+        accountId: account.id,
+      };
+      const currentMonth = getCurrentMonth();
+      const currentOperations = getOperations(currentMonth);
+      const updatedManualOperations = [...currentOperations, newOperation];
+      setOperations(currentMonth, updatedManualOperations);
+    }
     setTransferMode(null);
   }
   return (
@@ -67,7 +95,7 @@ function SavingsAccount() {
             onClick={() => setTransferMode("deposit")}
           >
             <FaArrowDown />
-            Versement
+            {isCash ? "Retrait au distributeur" : "Versement"}
           </button>
           <button
             type="button"
@@ -75,8 +103,28 @@ function SavingsAccount() {
             onClick={() => setTransferMode("withdraw")}
           >
             <FaArrowUp />
-            Retrait
+            {isCash ? "Dépôt à la banque" : "Retrait"}
           </button>
+          {account.kind === "cash" && (
+            <>
+              <button
+                type="button"
+                className={`${style.actionBtn} ${style.secondary}`}
+                onClick={() => setTransferMode("spend")}
+              >
+                <FaArrowUp />
+                Dépense
+              </button>
+              <button
+                type="button"
+                className={`${style.actionBtn} ${style.secondary}`}
+                onClick={() => setTransferMode("receive")}
+              >
+                <FaArrowUp />
+                Entrée
+              </button>
+            </>
+          )}
         </div>
       </section>
 
@@ -109,6 +157,7 @@ function SavingsAccount() {
       {transferMode !== null && (
         <TransferModal
           accountName={account.name}
+          isCash={isCash}
           balance={balance}
           ceiling={ceiling}
           mode={transferMode}

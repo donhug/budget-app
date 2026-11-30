@@ -5,6 +5,7 @@ import { formatBalance } from "../../utils/format";
 
 function TransferModal({
   accountName,
+  isCash,
   balance,
   ceiling,
   mode,
@@ -19,15 +20,19 @@ function TransferModal({
   const isDeposit = mode === "deposit";
   const hasCeiling = ceiling !== null;
   const titles = {
-    deposit: `Versement vers ${accountName}`,
-    withdraw: `Retrait depuis ${accountName}`,
+    deposit: isCash
+      ? `Retrait au distributeur vers ${accountName}`
+      : `Versement vers ${accountName}`,
+    withdraw: isCash
+      ? `Dépôt à la banque depuis ${accountName}`
+      : `Retrait depuis ${accountName}`,
     spend: `Dépense depuis ${accountName}`,
     receive: `Entrée sur ${accountName}`,
   };
   const text = titles[mode];
   const buttonLabels = {
-    deposit: "Versement",
-    withdraw: "Retrait",
+    deposit: isCash ? "Retrait au distributeur" : "Versement",
+    withdraw: isCash ? "Dépôt à la banque" : "Retrait",
     spend: "Dépense",
     receive: "Reçu",
   };
