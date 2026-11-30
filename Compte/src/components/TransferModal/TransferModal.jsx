@@ -21,17 +21,17 @@ function TransferModal({
   const titles = {
     deposit: `Versement vers ${accountName}`,
     withdraw: `Retrait depuis ${accountName}`,
-    spend: `Dépense depuis${accountName}`,
-    receive: `Entrée sur${accountName}`,
+    spend: `Dépense depuis ${accountName}`,
+    receive: `Entrée sur ${accountName}`,
   };
   const text = titles[mode];
-  const buttonLables = {
+  const buttonLabels = {
     deposit: "Versement",
     withdraw: "Retrait",
     spend: "Dépense",
     receive: "Reçu",
   };
-  const btnTitles = buttonLables[mode];
+  const btnTitle = buttonLabels[mode];
   function handleValidate() {
     const rawAmount = Math.abs(Number(value));
     const errors = [];
