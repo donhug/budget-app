@@ -15,12 +15,23 @@ function TransferModal({
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("idle");
+  const isOutgoing = mode === "withdraw" || mode === "spend";
   const isDeposit = mode === "deposit";
   const hasCeiling = ceiling !== null;
-  const text = isDeposit
-    ? `Versement vers ${accountName}`
-    : `Retrait depuis ${accountName}`;
-
+  const titles = {
+    deposit: `Versement vers ${accountName}`,
+    withdraw: `Retrait depuis ${accountName}`,
+    spend: `Dépense depuis${accountName}`,
+    receive: `Entrée sur${accountName}`,
+  };
+  const text = titles[mode];
+  const buttonLables = {
+    deposit: "Versement",
+    withdraw: "Retrait",
+    spend: "Dépense",
+    receive: "Reçu",
+  };
+  const btnTitles = buttonLables[mode];
   function handleValidate() {
     const rawAmount = Math.abs(Number(value));
     const errors = [];
@@ -34,8 +45,9 @@ function TransferModal({
         `Ce versement dépasserait le plafond de ${formatOverCeiling}`,
       );
     }
-    if (!isDeposit && rawAmount > balance)
-      errors.push("Le retrait dépasse le solde de l'epargne");
+
+    if (isOutgoing && rawAmount > balance)
+      errors.push("Le montant dépasse le solde du compte.");
     if (errors.length > 0) {
       setError("Erreur : " + errors.join(", "));
       return;
@@ -95,7 +107,7 @@ function TransferModal({
           onClick={handleValidate}
           disabled={status !== "idle"}
         >
-          {status === "idle" && (isDeposit ? "Verser" : "Retirer")}
+          {status === "idle" && `${btnTitles}`}
           {status === "loading" && <span className={style.spinner} />}
           {status === "success" && <span className={style.checkmark}>✓</span>}
         </button>
