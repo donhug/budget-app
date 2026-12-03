@@ -1,4 +1,5 @@
 import {
+  getAccounts,
   getFirstMonth,
   getInitialBalance,
   getLastMonth,
@@ -44,6 +45,7 @@ export function buildObjectExport() {
   const lastMonth = getLastMonth();
   const rules = getRules();
   const initialBalance = getInitialBalance();
+  const accounts = getAccounts();
 
   const objectExport = {
     meta: {
@@ -56,6 +58,7 @@ export function buildObjectExport() {
     firstMonth,
     lastMonth,
     months: monthOperations,
+    accounts,
   };
   return objectExport;
 }
@@ -88,6 +91,9 @@ export function validateObjectImport(data) {
   if (!Array.isArray(data.rules)) {
     return ERROR_DAMAGED;
   }
+  if (!Array.isArray(data.accounts)) {
+    return ERROR_DAMAGED;
+  }
   if (!isPlainObject(data.months)) {
     return ERROR_DAMAGED;
   }
@@ -114,6 +120,29 @@ export function validateObjectImport(data) {
       }
     }
   }
+  for (const account of data.accounts) {
+    if (!isPlainObject(account)) {
+      return ERROR_DAMAGED;
+    }
+    if (typeof account.id !== "string") {
+      return ERROR_DAMAGED;
+    }
+    if (typeof account.initialBalance !== "number") {
+      return ERROR_DAMAGED;
+    }
+    if (account.movements !== undefined && !Array.isArray(account.movements)) {
+      return ERROR_DAMAGED;
+    }
+  }
 
   return null;
+}
+
+export function migrateV1toV2(data) {
+  const save = {
+    ...data,
+    meta: { ...data.meta, schemaVersion: 2 },
+    accounts: [],
+  };
+  return save;
 }

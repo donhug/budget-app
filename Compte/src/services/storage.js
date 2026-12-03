@@ -181,6 +181,7 @@ export function replaceAllData(data) {
   setFirstMonth(data.firstMonth);
   setInitialBalance(data.initialBalance);
   setRules(data.rules);
+  setAccounts(data.accounts);
   setLastMonth(data.lastMonth);
 
   for (const [monthKey, listOperation] of Object.entries(data.months)) {
