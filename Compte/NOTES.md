@@ -317,17 +317,25 @@ Application de gestion de budget mois par mois
   - Décidé le 20/11 : **PAS de bouton épargne sur la page du mois**. Versements / retraits uniquement depuis la page du compte voulu : un seul endroit, plus logique, et le mois en cours reste léger.
   - Opération créée par `handleTransfer` (SavingsAccount) : `{ id, ruleId: null, label, value, type, origin: "manual", accountId }` ; versement → `value` négative, `type: "expense"` ; retrait → positive, `"income"`. Libellé vide → « Versement vers [compte] » / « Retrait depuis [compte] ». TransferModal reçoit `mode` ("deposit" / "withdraw"), `accountName`, `balance`, `ceiling` (des nombres, jamais les versions formatées) et envoie `{ label, amount }` (montant positif ; la page met le signe). Garde-fous : montant à 0 ; retrait > solde ; versement si plafond et solde + montant > plafond.
 - **Compte supprimé :** le libellé enregistré (« Versement vers Livret A ») reste lisible. Une mention « compte supprimé » serait calculée à l'affichage (aucun compte ne porte plus cet `accountId`), jamais écrite dans l'opération.
-- **Cash (liquide) — option A retenue le 23/11 :** entrée de catalogue (sans plafond ni taux ; `kind` à trancher : "livret" marche déjà, un 3e kind "cash" serait plus juste mais oblige à revoir les tests sur `kind`).
+- **Cash (liquide) — option A retenue le 23/11, FAIT le 30/11 :** entrée « Liquide » en tête du catalogue (`id: "cash"`, `kind: "cash"`, ni plafond ni taux). Troisième `kind` retenu : le bouton Dépense / Entrée s'affiche si `kind === "cash"`. Tests sur `kind` inversés pour accueillir de futurs types : `kind !== "placement"` → « Solde » ; taux masqué si placement OU cash.
+  - **Libellés propres au cash** (`isCash` dans SavingsAccount, prop `isCash` de TransferModal) : `deposit` = « Retrait au distributeur » (la banque VERSE dans le liquide), `withdraw` = « Dépôt à la banque ». Les modes ne changent pas, seuls les textes.
+  - TransferModal a 4 modes : `deposit`, `withdraw`, `spend`, `receive`. `isOutgoing` (withdraw OU spend) → garde-fou du solde ; plafond pour `deposit` seulement. Titres et bouton via des objets indexés par le mode (`titles[mode]`), plus de ternaire.
+  - `handleTransfer` : `isInternal` (spend OU receive) → mouvement `{ id, date: getToday(), label, value }` ajouté au compte par un `.map()` + spread d'objet (`{ ...item, movements: [...(item.movements ?? []), newMovement] }`) ; sinon opération du mois comme avant.
+  - `getToday()` (utils/dates.js) : date LOCALE "YYYY-MM-DD" (pas `toISOString`, en UTC) — premier morceau du modèle à dates.
   - **Mouvements internes** pour quand le cash diminue (ou augmente) SANS toucher au solde du mois : une liste dans le compte, `movements: [{ id, date, label, value }]`.
   - Solde = `initialBalance − opérations du budget (accountId) + mouvements internes`. Le code du budget (getBalance, mois en cours, totaux) ne bouge pas.
   - Tout reste dans `"accounts"` → exporté par le format v2 sans rien de plus. Servira aussi plus tard (ex. intérêts réellement versés sur un livret en fin d'année).
   - Option B écartée : opérations du budget « hors solde » (`origin: "adjustment"` exclu du mois) → toucherait getMonthTotal / getBalance, au cœur de ce qui marche.
 - **Modifier un compte (phase 2) :** nom, solde initial (erreur de saisie à la création : 500 € saisis, 750 € en réalité), taux / plafond s'ils sont modifiables. Le solde affiché suit, puisqu'il est calculé à partir de `initialBalance`. Jamais de « modification du solde » directe.
-- **Format de sauvegarde version 2** (META_SCHEMA_VERSION → 2) : `accounts` dans l'export ; `accountId` sur les opérations et les règles. migrateV1toV2 : `accounts: []`, `accountId: null` partout. La validation accepte les versions ≤ 2 (et migre), refuse les supérieures.
+- **Format de sauvegarde version 2 — FAIT le 03/12** (META_SCHEMA_VERSION → 2 ; VERSION_APP → "V1.3", à ne pas confondre) : `accounts` dans l'export (avec `movements`).
+  - **migrateV1toV2(data)** (backup.js) : `{ ...data, meta: { ...data.meta, schemaVersion: 2 }, accounts: [] }`. PAS de `accountId: null` ajouté aux anciennes opérations : `operation.accountId` vaut `undefined`, et `undefined === account.id` est faux → même effet que `null`.
+  - **Appelée dans Footer, juste après JSON.parse**, si `data?.meta?.schemaVersion === 1` (le `?.` protège d'un JSON quelconque ; sinon la validation s'en charge). La validation reste stricte (`=== META_SCHEMA_VERSION`) : une v1 arrive déjà migrée, une version supérieure est refusée.
+  - **Validation des comptes** : tableau ; chaque compte objet, `id` chaîne, `initialBalance` nombre, `movements` tableau s'il existe (absent sur les anciens comptes).
+  - `replaceAllData` appelle `setAccounts(data.accounts)`. Testé : import v2 (comptes restaurés) et v1 (zéro compte).
 
 ### À affiner en codant
 
-- Données existantes dans le navigateur (sans champ `accountId`) : traiter un `accountId` ABSENT comme `null` partout, ou migrer le stockage une fois au démarrage ?
+- ~~Données existantes sans champ `accountId`~~ — tranché : un `accountId` absent vaut `undefined` et se comporte comme `null`, aucune migration du stockage.
 - Règles vers l'épargne : materializeRules devra recopier `accountId` de la règle vers l'opération.
 - Statistiques futures : exclure les opérations avec un `accountId` des dépenses / revenus.
 
@@ -343,15 +351,21 @@ Application de gestion de budget mois par mois
 - [x] Versement / retrait ponctuel depuis la page du compte (TransferModal + handleTransfer)
 - [x] Versement bloqué s'il dépasse le plafond (garde-fou de TransferModal ; était prévu en phase 2 comme simple alerte)
 
-Reste, dans cet ordre (le format v2 en dernier, une fois le modèle complet) :
+- [x] Suppression de comptes (27/11) : mode suppression sur /savings (`isDeleteMode` + `selectedIds`), tuiles en `<button>` cochables (`.includes`, `.filter`, spread), DeleteAccountConfirmation avec les noms ; `keepAccounts = accounts.filter(account => !selectedIds.includes(account.id))`. Opérations passées conservées (aucune règle liée n'existe encore).
+- [x] Cash (30/11) : entrée Liquide, mouvements internes, `getAccountBalance` = initialBalance − opérations + mouvements
+- [x] Format de sauvegarde v2 (03/12) : export, migrateV1toV2, validation, replaceAllData
 
-- [ ] Suppression d'un compte avec avertissement (règles liées supprimées, opérations passées conservées)
-- [ ] Cash : entrée du catalogue + mouvements internes (`movements`) + `getAccountBalance` qui les ajoute
-- [ ] Format de sauvegarde v2 : export des comptes (avec `movements`), migrateV1toV2, validation mise à jour — INDISPENSABLE avant le merge (aujourd'hui un export perd les comptes)
+Reste avant le merge :
+
+- [ ] Historique de la page d'un compte — **option A retenue (03/12) : DEUX listes séparées**, plus lisibles qu'une liste mélangée (les opérations n'ont qu'un mois, pas de date → ordre approximatif) :
+  - « Versements et retraits » (« Retraits et dépôts » pour le cash), regroupés par mois, du plus récent au plus ancien. Service `getAccountOperationsByMonth(account)` (savings.js) : ne garde que les mois contenant des opérations du compte, sans `.flat()`.
+  - « Mouvements en espèces » (date du jour de chaque mouvement), seulement s'il y en a.
+  - SIGNE : une opération stockée −50 (versement, vue du budget) s'affiche +50 dans l'historique du compte ; les mouvements s'affichent tels quels.
+  - Composant `AccountHistory` (prop `account`), affiché dans SavingsAccount. Option B (liste unique chronologique) : avec le modèle à dates V3.
+- [ ] Merge sur main, déploiement Vercel
 
 ### Phase 2
 
-- [ ] Historique des mouvements d'un compte (page du compte)
 - [ ] Modifier un compte (nom, solde initial, taux / plafond si modifiables)
 - [ ] Règles avec `accountId` (virement automatique vers un livret)
 
