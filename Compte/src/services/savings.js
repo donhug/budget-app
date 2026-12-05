@@ -98,6 +98,15 @@ export function getAccountFillPercent(account) {
   return roundPercent;
 }
 
+/**
+ * Estime les intérêts d'un compte sur un an : solde × taux ÷ 100.
+ * ESTIMATION seulement, jamais stockée ni ajoutée au solde : le vrai calcul des
+ * livrets (par quinzaines, versés une fois par an) n'est pas reproduit.
+ *
+ * @param {object} account - le compte d'épargne
+ * @returns {number|null} - les intérêts estimés sur un an, en euros,
+ *    ou `null` si le compte n'a pas de taux (placement, cash, « Autre » sans taux)
+ */
 export function getInterest(account) {
   const rate = getAccountRate(account);
   const balance = getAccountBalance(account);
@@ -107,4 +116,33 @@ export function getInterest(account) {
   }
   const interest = (balance * rate) / 100;
   return interest;
+}
+
+/**
+ * Regroupe par mois les opérations du budget liées à un compte (versements / retraits),
+ * pour l'historique de la page du compte.
+ * Seuls les mois qui contiennent au moins une opération du compte sont gardés.
+ * Les valeurs sont celles du budget (vues du compte courant) : à l'affichage,
+ * inverser le signe pour les voir depuis le compte (versement −50 → +50).
+ * Les mouvements internes (`account.movements`) ne sont pas inclus.
+ *
+ * @param {object} account - le compte d'épargne
+ * @returns {object<string, Array>} un objet dont chaque clé est un mois "YYYY-MM"
+ *    et chaque valeur la liste des opérations du compte ce mois-là
+ *    (ex : { "2026-11": [op1], "2026-10": [op2, op3] }), ou `{}` s'il n'y en a aucune
+ */
+export function getAccountOperationsByMonth(account) {
+  const result = {};
+  const allOperationByMonth = getAllOperationsByMonth();
+  for (const [monthKey, monthOperation] of Object.entries(
+    allOperationByMonth,
+  )) {
+    const accountOperations = monthOperation.filter(
+      (op) => op.accountId === account.id,
+    );
+    if (accountOperations.length !== 0) {
+      result[monthKey] = accountOperations;
+    }
+  }
+  return result;
 }

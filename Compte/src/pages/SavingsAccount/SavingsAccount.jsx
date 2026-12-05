@@ -15,6 +15,7 @@ import { FaArrowDown, FaArrowUp } from "react-icons/fa6";
 import TransferModal from "../../components/TransferModal/TransferModal";
 import { getCurrentMonth, getToday } from "../../utils/dates";
 import { getOperations, setOperations } from "../../services/storage";
+import AccountHistory from "../../components/AccountHistory/AccountHistory";
 function SavingsAccount() {
   const dataVersion = useBudgetVersion();
   const { accountId } = useParams();
@@ -39,7 +40,9 @@ function SavingsAccount() {
   function handleTransfer({ label, amount }) {
     const isInternal = transferMode === "spend" || transferMode === "receive";
     const autoLabel = {
-      deposit: isCash ? "Retrait au distributeur" : `Versement vers ${account.name}`,
+      deposit: isCash
+        ? "Retrait au distributeur"
+        : `Versement vers ${account.name}`,
       withdraw: isCash
         ? "Dépôt d'espèces à la banque"
         : `Retrait depuis ${account.name}`,
@@ -126,6 +129,7 @@ function SavingsAccount() {
             </>
           )}
         </div>
+        <AccountHistory account={account} />
       </section>
 
       <aside className={style.infoPanel} aria-label="Informations du compte">
