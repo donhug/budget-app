@@ -180,13 +180,9 @@ Application de gestion de budget mois par mois
 - Mention « non appliquée au mois en cours » pour les règles actives sans opération ce mois-ci
 - Champ de fréquence pour les règles (mensuelle, trimestrielle, annuelle…)
 
-### Épargne (page /savings)
+### Épargne
 
-- Entité compte : { id, name, initialBalance } (Livret A, jeune, LDD, PEL…)
-- Opérations et règles avec un accountId optionnel : négatif = versement vers le compte, positif = retrait depuis le compte
-- Solde d'un compte CALCULÉ : tous ses mouvements, sur tous les mois de la racine au mois courant
-- Sauvegarde : la forme des données change (comptes + accountId) → META_SCHEMA_VERSION passe à 2. Migration v1 → v2 (migrateV1toV2) : aucun compte (accounts: []), accountId: null partout.
-- Virement interne (LDD, Livret A, PEA…) = une opération avec un accountId. Pas de type "transfer" séparé.
+- Voir la section « V1.3 — Épargne » plus bas.
 
 ### Raffinements / idées
 
@@ -274,6 +270,113 @@ Application de gestion de budget mois par mois
 
 ---
 
+## V1.3 — Épargne (branche feat/savings)
+
+### Décisions
+
+- **Compte d'épargne :** `{ id, catalogId, name, kind, initialBalance, ceiling, rate }`, rangés dans une nouvelle clé localStorage `"accounts"` (tableau). Getter / setter : `getAccounts` / `setAccounts` (storage.js).
+  - `id` : identifiant du compte (`crypto.randomUUID()`), dit QUI est le compte. `catalogId` : lien vers l'entrée du catalogue (ex. `"livretA"`), dit DE QUEL PRODUIT il vient ; `null` pour un compte « Autre ». Jamais de lien par le nom (renommable) ni par l'index (change si on insère).
+  - `kind` : `"livret"` (taux, intérêts estimés, affichage « Solde ») ou `"placement"` (PEA, CTO, assurance-vie : pas de taux ni d'intérêts estimés, affichage « Montant versé »).
+  - `initialBalance` : SAISI par l'utilisateur à la création (un livret a déjà de l'argent), contrairement au solde initial du budget (toujours 0).
+  - `ceiling` : plafond, `null` s'il n'y en a pas (CTO). `rate` : taux d'intérêt, `null` pour un placement, optionnel pour un compte créé à la main.
+  - **Plafond et taux NON stockés pour un compte du catalogue** (`null` dans le compte) : relus dans le catalogue, pour suivre automatiquement les changements officiels (taux révisé le 01/02 → tous les Livrets A suivent). Stockés seulement si l'utilisateur pouvait les saisir : compte « Autre », ou entrée avec `rateEditable` (Livret Jeune : taux selon la banque) / `ceilingEditable` (PEA : PEA jeune 20 000 €, PEA-PME).
+  - **Règle de lecture** (services/savings.js) : `getAccountRate(account)` = `account.rate ?? entrée?.rate ?? null` (compte prioritaire, catalogue en secours) ; `getAccountCeiling(account)` idem ; `getCatalogEntry(catalogId)` retrouve l'entrée par `.find()`. Toujours un nombre ou `null` → tester `!== null` (un taux de 0 reste affiché).
+- **Placements (PEA, CTO, assurance-vie) suivis en MONTANT VERSÉ**, sans tenir compte de la bourse : l'app affiche ce qui a réellement été versé, jamais une valeur de marché (libellé « Montant versé », pas « Solde »). Le plafond du PEA (150 000 €) porte justement sur les versements. Valorisation boursière : peut-être un jour, pas prévue.
+  - **Vente d'actions dans un PEA / CTO : RIEN à saisir.** L'argent reste dans l'enveloppe, le montant versé ne change pas. Surtout pas un retrait + un versement : l'argent passerait par le budget du mois alors qu'il n'en est jamais sorti.
+- **Catalogue** (constants/) : nom, kind, plafond, taux par défaut. Valeurs vérifiées le 13/11/2026 (taux en vigueur du 01/08/2026 au 31/01/2027, prochaine révision le 01/02/2027) :
+
+| Produit | kind | Plafond | Taux par défaut |
+|---|---|---|---|
+| Livret A | livret | 22 950 € | 1,70 % |
+| LDDS | livret | 12 000 € | 1,70 % |
+| LEP | livret | 10 000 € | 2,50 % |
+| Livret Jeune | livret | 1 600 € | 1,70 % (minimum, selon banque) |
+| CEL | livret | 15 300 € | 1,25 % |
+| PEA | placement | 150 000 € (versements) | — |
+| CTO | placement | aucun | — |
+| Assurance-vie | placement | aucun | — |
+| Autre (création manuelle) | au choix | saisi (optionnel) | saisi (optionnel) |
+
+  - Hors catalogue : Livret Bleu (= Livret A du Crédit Mutuel, doublon) ; livrets bancaires, super livrets, comptes à terme (plafond / taux selon la banque → création manuelle) ; PEL (versements obligatoires, taux figé à l'ouverture : ne colle pas au modèle de versements libres) ; LEE, PEP, PEAC (rares ou fermés aux nouvelles ouvertures).
+  - Les plafonds changent rarement ; les TAUX changent deux fois par an (février / août) → on met à jour le catalogue et on redéploie ; les comptes du catalogue suivent seuls (voir ci-dessus).
+  - Champs du catalogue en plus : `rateEditable` (true : Livret Jeune) et `ceilingEditable` (true : PEA). Ajouter un produit au taux ou plafond libre = passer un `false` à `true`, sans toucher au JSX.
+  - « Autre » n'est PAS une entrée du catalogue : `<option>` ajoutée à la main après le `.map()`, `catalogId: null` dans le compte.
+  - Compte « Autre » : nom et nature (livret / placement) obligatoires ; plafond et taux optionnels (une enveloppe de liquide n'a ni l'un ni l'autre).
+- **Virement = une opération (ou une règle) avec un `accountId`.** Pas de type "transfer" séparé.
+- **Convention de signes (vue du compte courant) :** valeur négative = versement VERS le livret ; valeur positive = retrait DEPUIS le livret.
+- **Deux soldes distincts :** le solde du mois (compte courant, inchangé) et le solde de chaque livret.
+- **Pages :**
+  - **/savings = vue d'ensemble :** une tuile par compte avec le nom ; au centre, une JAUGE solde ÷ plafond (en %) pour un livret, la somme pour un placement. Livret sans plafond (« Autre ») → la somme, pas de jauge. Au-dessus de 100 % (possible : les intérêts peuvent dépasser le plafond) → jauge bloquée à 100 % visuellement, ou signalée. Clic sur la tuile → page du compte. Tuile « + » pour créer un compte (CreateAccountModal).
+  - **/savings/:accountId = page d'un compte** (useParams, comme /month/:monthKey) : solde, taux, plafond, intérêts estimés (livret), bouton versement / retrait ; plus tard l'historique, la modification, la suppression.
+- **Solde d'un livret : CALCULÉ, jamais stocké** = initialBalance − somme des valeurs de ses opérations, sur tous les mois (getAllOperationsByMonth). Ex : versement de −50 € dans le budget → +50 € sur le livret.
+- **Intérêts : ESTIMÉS, calculés, jamais stockés ni ajoutés au solde** (≈ solde × taux sur l'année, affiché à côté du solde), pour les `"livret"` seulement. Le vrai calcul (par quinzaines) n'est pas reproduit.
+- **Suppression d'un livret :** autorisée, avec un avertissement.
+  - Les RÈGLES liées au livret (virement automatique) sont supprimées (ou terminées).
+  - Les OPÉRATIONS passées liées restent dans le budget (l'argent a réellement quitté le compte courant ; le passé est figé). Leur `accountId` devient une TRACE, comme `ruleId` (affichage « compte supprimé »).
+- **Versements / retraits :** depuis la page du compte (/savings/:accountId). L'opération apparaît dans le mois en cours et dans l'Historique.
+  - Décidé le 20/11 : **PAS de bouton épargne sur la page du mois**. Versements / retraits uniquement depuis la page du compte voulu : un seul endroit, plus logique, et le mois en cours reste léger.
+  - Opération créée par `handleTransfer` (SavingsAccount) : `{ id, ruleId: null, label, value, type, origin: "manual", accountId }` ; versement → `value` négative, `type: "expense"` ; retrait → positive, `"income"`. Libellé vide → « Versement vers [compte] » / « Retrait depuis [compte] ». TransferModal reçoit `mode` ("deposit" / "withdraw"), `accountName`, `balance`, `ceiling` (des nombres, jamais les versions formatées) et envoie `{ label, amount }` (montant positif ; la page met le signe). Garde-fous : montant à 0 ; retrait > solde ; versement si plafond et solde + montant > plafond.
+- **Compte supprimé :** le libellé enregistré (« Versement vers Livret A ») reste lisible. Une mention « compte supprimé » serait calculée à l'affichage (aucun compte ne porte plus cet `accountId`), jamais écrite dans l'opération.
+- **Cash (liquide) — option A retenue le 23/11, FAIT le 30/11 :** entrée « Liquide » en tête du catalogue (`id: "cash"`, `kind: "cash"`, ni plafond ni taux). Troisième `kind` retenu : le bouton Dépense / Entrée s'affiche si `kind === "cash"`. Tests sur `kind` inversés pour accueillir de futurs types : `kind !== "placement"` → « Solde » ; taux masqué si placement OU cash.
+  - **Libellés propres au cash** (`isCash` dans SavingsAccount, prop `isCash` de TransferModal) : `deposit` = « Retrait au distributeur » (la banque VERSE dans le liquide), `withdraw` = « Dépôt à la banque ». Les modes ne changent pas, seuls les textes.
+  - TransferModal a 4 modes : `deposit`, `withdraw`, `spend`, `receive`. `isOutgoing` (withdraw OU spend) → garde-fou du solde ; plafond pour `deposit` seulement. Titres et bouton via des objets indexés par le mode (`titles[mode]`), plus de ternaire.
+  - `handleTransfer` : `isInternal` (spend OU receive) → mouvement `{ id, date: getToday(), label, value }` ajouté au compte par un `.map()` + spread d'objet (`{ ...item, movements: [...(item.movements ?? []), newMovement] }`) ; sinon opération du mois comme avant.
+  - `getToday()` (utils/dates.js) : date LOCALE "YYYY-MM-DD" (pas `toISOString`, en UTC) — premier morceau du modèle à dates.
+  - **Mouvements internes** pour quand le cash diminue (ou augmente) SANS toucher au solde du mois : une liste dans le compte, `movements: [{ id, date, label, value }]`.
+  - Solde = `initialBalance − opérations du budget (accountId) + mouvements internes`. Le code du budget (getBalance, mois en cours, totaux) ne bouge pas.
+  - Tout reste dans `"accounts"` → exporté par le format v2 sans rien de plus. Servira aussi plus tard (ex. intérêts réellement versés sur un livret en fin d'année).
+  - Option B écartée : opérations du budget « hors solde » (`origin: "adjustment"` exclu du mois) → toucherait getMonthTotal / getBalance, au cœur de ce qui marche.
+- **Modifier un compte (phase 2) :** nom, solde initial (erreur de saisie à la création : 500 € saisis, 750 € en réalité), taux / plafond s'ils sont modifiables. Le solde affiché suit, puisqu'il est calculé à partir de `initialBalance`. Jamais de « modification du solde » directe.
+- **Format de sauvegarde version 2 — FAIT le 03/12** (META_SCHEMA_VERSION → 2 ; VERSION_APP → "V1.3", à ne pas confondre) : `accounts` dans l'export (avec `movements`).
+  - **migrateV1toV2(data)** (backup.js) : `{ ...data, meta: { ...data.meta, schemaVersion: 2 }, accounts: [] }`. PAS de `accountId: null` ajouté aux anciennes opérations : `operation.accountId` vaut `undefined`, et `undefined === account.id` est faux → même effet que `null`.
+  - **Appelée dans Footer, juste après JSON.parse**, si `data?.meta?.schemaVersion === 1` (le `?.` protège d'un JSON quelconque ; sinon la validation s'en charge). La validation reste stricte (`=== META_SCHEMA_VERSION`) : une v1 arrive déjà migrée, une version supérieure est refusée.
+  - **Validation des comptes** : tableau ; chaque compte objet, `id` chaîne, `initialBalance` nombre, `movements` tableau s'il existe (absent sur les anciens comptes).
+  - `replaceAllData` appelle `setAccounts(data.accounts)`. Testé : import v2 (comptes restaurés) et v1 (zéro compte).
+
+### À affiner en codant
+
+- ~~Données existantes sans champ `accountId`~~ — tranché : un `accountId` absent vaut `undefined` et se comporte comme `null`, aucune migration du stockage.
+- Règles vers l'épargne : materializeRules devra recopier `accountId` de la règle vers l'opération.
+- Statistiques futures : exclure les opérations avec un `accountId` des dépenses / revenus.
+
+### Phase 1 (démo le 24/11 ; merge sur main une fois le format v2 fait)
+
+- [x] Catalogue (constants/accounts.js) avec `rateEditable` / `ceilingEditable`
+- [x] `getAccounts` / `setAccounts` (storage.js) ; service savings.js (`getCatalogEntry`, `getAccountRate`, `getAccountCeiling`)
+- [x] Création d'un compte : CreateAccountModal (select du catalogue + « Autre », champs bloqués selon le catalogue, validation), construction du compte dans la page (plafond / taux stockés seulement s'ils étaient modifiables)
+- [x] Page /savings : liste des comptes (useBudgetVersion + useMemo), tuiles provisoires (nom, solde initial, taux, plafond)
+- [x] `getAccountBalance(account)` (savings.js) : initialBalance − somme des opérations du compte (tous les mois, filtre sur `accountId`)
+- [x] Tuiles avec jauge (`getAccountFillPercent` : vrai % arrondi à 0,1, `null` sans plafond) ou somme ; « ! » si plafond atteint ; clic → page du compte
+- [x] Page du compte /savings/:accountId (SavingsAccount) : solde, taux, plafond, intérêts estimés (livret) ; NotFound si le compte n'existe pas
+- [x] Versement / retrait ponctuel depuis la page du compte (TransferModal + handleTransfer)
+- [x] Versement bloqué s'il dépasse le plafond (garde-fou de TransferModal ; était prévu en phase 2 comme simple alerte)
+
+- [x] Suppression de comptes (27/11) : mode suppression sur /savings (`isDeleteMode` + `selectedIds`), tuiles en `<button>` cochables (`.includes`, `.filter`, spread), DeleteAccountConfirmation avec les noms ; `keepAccounts = accounts.filter(account => !selectedIds.includes(account.id))`. Opérations passées conservées (aucune règle liée n'existe encore).
+- [x] Cash (30/11) : entrée Liquide, mouvements internes, `getAccountBalance` = initialBalance − opérations + mouvements
+- [x] Format de sauvegarde v2 (03/12) : export, migrateV1toV2, validation, replaceAllData
+
+Avant le merge :
+
+- [x] Historique de la page d'un compte (05-06/12) — **option A : DEUX listes séparées**, plus lisibles qu'une liste mélangée (les opérations n'ont qu'un mois, pas de date → ordre approximatif) :
+  - « Versements et retraits » (« Retraits et dépôts » pour le cash), regroupés par mois, du plus récent au plus ancien. Service `getAccountOperationsByMonth(account)` (savings.js) : ne garde que les mois contenant des opérations du compte, sans `.flat()`.
+  - « Mouvements en espèces » (date du jour de chaque mouvement), seulement s'il y en a.
+  - SIGNE : une opération stockée −50 (versement, vue du budget) s'affiche +50 dans l'historique du compte ; les mouvements s'affichent tels quels.
+  - Composant `AccountHistory` (prop `account`), affiché dans SavingsAccount. Option B (liste unique chronologique) : avec le modèle à dates V3.
+  - Fait : `.map()` des mois (`Object.entries(…).reverse()`) puis `.map()` des opérations ; titre « Retraits et dépôts » pour le cash ; section « Mouvements en espèces » (cash seulement, `<h2>`), date affichée `split("-").reverse().join("/")` ; un message vide par section.
+  - Piège rencontré : `.reverse()` MODIFIE le tableau d'origine. Sur `account.movements`, le StrictMode (double affichage en dev) le retournait deux fois → « ne fait rien ». Retourner une copie : `movements.toReversed()` (ou `[...movements].reverse()`). Sur `Object.entries(…)`, pas de souci : tableau neuf à chaque affichage.
+- [ ] CSS de l'historique, `npm run format` / `lint` / `build` sur le Mac, parcours complet sur la preview (comptes, versements, liquide, export / suppression / réimport), merge sur main, déploiement Vercel
+
+### Phase 2
+
+- [ ] Modifier un compte (nom, solde initial, taux / plafond si modifiables)
+- [ ] Règles avec `accountId` (virement automatique vers un livret) — materializeRules devra recopier `accountId`
+- [ ] Historique long : n'afficher que les derniers mouvements sur la page du compte, et une modale « Tout l'historique » quand la liste devient trop longue
+- [ ] Mouvements en espèces regroupés par mois comme la 1re section (`date.slice(0, 7)` donne la clé de mois)
+- [ ] Statistiques futures : exclure les opérations avec un `accountId` des dépenses / revenus
+- [ ] Mention « compte supprimé » sur une opération dont l'`accountId` ne correspond plus à aucun compte (calculée à l'affichage)
+
+---
+
 ## Modèle de données à dates (format de sauvegarde version 3)
 
 ### Pourquoi
@@ -317,7 +420,7 @@ Rapprochement avec le relevé bancaire (07/11/2026) : écart de −218,45 €, s
 
 1. ~~**V1.2 historique, phase 1 :** grille des années, routes, page d'un mois passé en lecture~~ — FAIT
 2. ~~**V1.2 historique, phase 2 :** ajouter / supprimer des opérations ponctuelles dans un mois passé~~ — FAIT (V1.2 terminée le 12/11, en 4 jours au lieu de ~2 semaines prévues)
-3. **Épargne :** comptes + accountId, page /savings, format de sauvegarde version 2, migrateV1toV2 — objectif : fini ou presque vers le 23/11
+3. **Épargne (V1.3) :** phase 1 terminée le 06/12 (démo le 24/11) — merge sur main après le CSS et la vérification sur la preview. Phase 2 : voir la section « V1.3 — Épargne »
 4. **Modèle à dates :** dates et jours, statut calculé, solde à ce jour, origin "adjustment", centimes (si retenu), format version 3, migrateV2toV3 ; ajouter le champ date à la modale des mois passés
 5. **Plus tard :** pointage, import CSV bancaire, ajustement bancaire proposé en début de mois
 

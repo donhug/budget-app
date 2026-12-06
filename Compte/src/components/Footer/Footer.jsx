@@ -1,6 +1,10 @@
 import style from "./Footer.module.css";
 import { FaGithub, FaCircleInfo, FaDownload, FaUpload } from "react-icons/fa6";
-import { buildObjectExport, validateObjectImport } from "../../services/backup";
+import {
+  buildObjectExport,
+  migrateV1toV2,
+  validateObjectImport,
+} from "../../services/backup";
 import { downloadObject } from "../../utils/downloadObject";
 import {
   replaceAllData,
@@ -58,6 +62,9 @@ function Footer() {
     } catch {
       alert("Le format du fichier n'est pas le bon.");
       return;
+    }
+    if (data?.meta?.schemaVersion === 1) {
+      data = migrateV1toV2(data);
     }
     const validationError = validateObjectImport(data);
     if (validationError) {

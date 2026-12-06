@@ -1,3 +1,3 @@
 export const META_APP = "HF-Budget";
 
-export const META_SCHEMA_VERSION = 1;
+export const META_SCHEMA_VERSION = 2;
