@@ -355,19 +355,25 @@ Application de gestion de budget mois par mois
 - [x] Cash (30/11) : entrée Liquide, mouvements internes, `getAccountBalance` = initialBalance − opérations + mouvements
 - [x] Format de sauvegarde v2 (03/12) : export, migrateV1toV2, validation, replaceAllData
 
-Reste avant le merge :
+Avant le merge :
 
-- [ ] Historique de la page d'un compte — **option A retenue (03/12) : DEUX listes séparées**, plus lisibles qu'une liste mélangée (les opérations n'ont qu'un mois, pas de date → ordre approximatif) :
+- [x] Historique de la page d'un compte (05-06/12) — **option A : DEUX listes séparées**, plus lisibles qu'une liste mélangée (les opérations n'ont qu'un mois, pas de date → ordre approximatif) :
   - « Versements et retraits » (« Retraits et dépôts » pour le cash), regroupés par mois, du plus récent au plus ancien. Service `getAccountOperationsByMonth(account)` (savings.js) : ne garde que les mois contenant des opérations du compte, sans `.flat()`.
   - « Mouvements en espèces » (date du jour de chaque mouvement), seulement s'il y en a.
   - SIGNE : une opération stockée −50 (versement, vue du budget) s'affiche +50 dans l'historique du compte ; les mouvements s'affichent tels quels.
   - Composant `AccountHistory` (prop `account`), affiché dans SavingsAccount. Option B (liste unique chronologique) : avec le modèle à dates V3.
-- [ ] Merge sur main, déploiement Vercel
+  - Fait : `.map()` des mois (`Object.entries(…).reverse()`) puis `.map()` des opérations ; titre « Retraits et dépôts » pour le cash ; section « Mouvements en espèces » (cash seulement, `<h2>`), date affichée `split("-").reverse().join("/")` ; un message vide par section.
+  - Piège rencontré : `.reverse()` MODIFIE le tableau d'origine. Sur `account.movements`, le StrictMode (double affichage en dev) le retournait deux fois → « ne fait rien ». Retourner une copie : `movements.toReversed()` (ou `[...movements].reverse()`). Sur `Object.entries(…)`, pas de souci : tableau neuf à chaque affichage.
+- [ ] CSS de l'historique, `npm run format` / `lint` / `build` sur le Mac, parcours complet sur la preview (comptes, versements, liquide, export / suppression / réimport), merge sur main, déploiement Vercel
 
 ### Phase 2
 
 - [ ] Modifier un compte (nom, solde initial, taux / plafond si modifiables)
-- [ ] Règles avec `accountId` (virement automatique vers un livret)
+- [ ] Règles avec `accountId` (virement automatique vers un livret) — materializeRules devra recopier `accountId`
+- [ ] Historique long : n'afficher que les derniers mouvements sur la page du compte, et une modale « Tout l'historique » quand la liste devient trop longue
+- [ ] Mouvements en espèces regroupés par mois comme la 1re section (`date.slice(0, 7)` donne la clé de mois)
+- [ ] Statistiques futures : exclure les opérations avec un `accountId` des dépenses / revenus
+- [ ] Mention « compte supprimé » sur une opération dont l'`accountId` ne correspond plus à aucun compte (calculée à l'affichage)
 
 ---
 
@@ -414,7 +420,7 @@ Rapprochement avec le relevé bancaire (07/11/2026) : écart de −218,45 €, s
 
 1. ~~**V1.2 historique, phase 1 :** grille des années, routes, page d'un mois passé en lecture~~ — FAIT
 2. ~~**V1.2 historique, phase 2 :** ajouter / supprimer des opérations ponctuelles dans un mois passé~~ — FAIT (V1.2 terminée le 12/11, en 4 jours au lieu de ~2 semaines prévues)
-3. **Épargne (V1.3, en cours) :** voir la section « V1.3 — Épargne » — phase 1 visée vers le 23/11
+3. **Épargne (V1.3) :** phase 1 terminée le 06/12 (démo le 24/11) — merge sur main après le CSS et la vérification sur la preview. Phase 2 : voir la section « V1.3 — Épargne »
 4. **Modèle à dates :** dates et jours, statut calculé, solde à ce jour, origin "adjustment", centimes (si retenu), format version 3, migrateV2toV3 ; ajouter le champ date à la modale des mois passés
 5. **Plus tard :** pointage, import CSV bancaire, ajustement bancaire proposé en début de mois
 

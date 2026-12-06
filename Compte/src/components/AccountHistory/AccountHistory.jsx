@@ -2,61 +2,84 @@ import style from "./AccountHistory.module.css";
 import { getAccountOperationsByMonth } from "../../services/savings";
 import { formatMonth } from "../../utils/dates";
 import { formatBalance } from "../../utils/format";
+
 function AccountHistory({ account }) {
   const operationsByMonth = getAccountOperationsByMonth(account);
   const movements = account.movements ?? [];
+  const isCash = account.kind === "cash";
+
   return (
-    <div>
-      <div>
-        <h2>
-          {account.kind !== "cash"
-            ? "Versements et retraits"
-            : "Retraits et dépôts"}
-        </h2>
+    <div className={style.history}>
+      <section className={style.section}>
+        <h3 className={style.sectionTitle}>
+          {isCash ? "Retraits et dépôts" : "Versements et retraits"}
+        </h3>
 
         {Object.entries(operationsByMonth).length === 0 && (
-          <p>
-            {account.kind !== "cash"
-              ? "Aucun mouvement pour le moment"
-              : "Aucun versement pour le moment"}
+          <p className={style.empty}>
+            {isCash
+              ? "Aucun versement pour le moment"
+              : "Aucun mouvement pour le moment"}
           </p>
         )}
-        <section>
-          {Object.entries(operationsByMonth)
-            .reverse()
-            .map(([monthKey, operations]) => (
-              <div key={monthKey}>
-                <h3>{formatMonth(monthKey)}</h3>
 
-                {operations.map((operation) => (
-                  <div key={operation.id}>
-                    <p>{operation.label}</p>
-                    <p>{formatBalance(-operation.value)}</p>
-                  </div>
-                ))}
-              </div>
-            ))}
-        </section>
-        {account.kind === "cash" && (
-          <section>
-            <h2>Mouvements en espèces</h2>
-            {movements.length === 0 ? (
-              <p>Aucune dépense ni entrée pour le moment</p>
-            ) : (
-              movements.toReversed().map((movement) => {
-                const date = movement.date.split("-").reverse().join("/");
+        {Object.entries(operationsByMonth)
+          .reverse()
+          .map(([monthKey, operations]) => (
+            <div key={monthKey} className={style.month}>
+              <h4 className={style.monthTitle}>{formatMonth(monthKey)}</h4>
+
+              {operations.map((operation) => {
+                // Du point de vue du compte : l'opération du budget est inversée
+                const accountValue = -operation.value;
                 return (
-                  <div key={movement.id}>
-                    <p>{date}</p>
-                    <p>{movement.label}</p>
-                    <p>{formatBalance(movement.value)}</p>
+                  <div key={operation.id} className={style.row}>
+                    <p className={style.label}>{operation.label}</p>
+                    <p
+                      className={`${style.amount} ${
+                        accountValue < 0 ? style.negative : style.positive
+                      }`}
+                    >
+                      {accountValue > 0 ? "+" : ""}
+                      {formatBalance(accountValue)}
+                    </p>
                   </div>
                 );
-              })
-            )}
-          </section>
-        )}
-      </div>
+              })}
+            </div>
+          ))}
+      </section>
+
+      {isCash && (
+        <section className={style.section}>
+          <h3 className={style.sectionTitle}>Mouvements en espèces</h3>
+          {movements.length === 0 ? (
+            <p className={style.empty}>
+              Aucune dépense ni entrée pour le moment
+            </p>
+          ) : (
+            <div className={style.month}>
+              {movements.toReversed().map((movement) => {
+                const date = movement.date.split("-").reverse().join("/");
+                return (
+                  <div key={movement.id} className={style.row}>
+                    <p className={style.date}>{date}</p>
+                    <p className={style.label}>{movement.label}</p>
+                    <p
+                      className={`${style.amount} ${
+                        movement.value < 0 ? style.negative : style.positive
+                      }`}
+                    >
+                      {movement.value > 0 ? "+" : ""}
+                      {formatBalance(movement.value)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

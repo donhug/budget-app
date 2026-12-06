@@ -87,9 +87,7 @@ function SavingsAccount() {
   }
   return (
     <div className={style.page}>
-      <h2 className={style.title}>
-        {account.name} | | Page du compte (en construction)
-      </h2>
+      <h2 className={style.title}>{account.name}</h2>
       <section className={style.main}>
         <div className={style.actions}>
           <button
@@ -123,7 +121,7 @@ function SavingsAccount() {
                 className={`${style.actionBtn} ${style.secondary}`}
                 onClick={() => setTransferMode("receive")}
               >
-                <FaArrowUp />
+                <FaArrowDown />
                 Entrée
               </button>
             </>

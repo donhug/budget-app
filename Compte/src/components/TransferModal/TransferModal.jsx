@@ -67,7 +67,7 @@ function TransferModal({
           amount: rawAmount,
         });
       }, 400);
-    });
+    }, 400);
   }
   return (
     <div className={style.overlay}>

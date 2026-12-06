@@ -48,6 +48,12 @@
 .income {
   color: var(--color-income);
 }
+.itemSaving {
+  background-color: var(--color-saving-bg);
+}
+.saving {
+  color: var(--color-saving);
+}
 .deleteBtn {
   align-self: flex-end;
   display: flex;
