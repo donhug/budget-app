@@ -1,47 +1,6 @@
 .sidebar {
   display: none;
 }
-.nav {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  position: relative;
-}
-.indicator {
-  position: absolute;
-  left: var(--space-2);
-  right: var(--space-2);
-  background-color: var(--color-brand);
-  opacity: 0.12;
-  border: 1px solid var(--color-brand);
-  border-radius: var(--radius-md);
-  transition:
-    top 0.25s ease,
-    height 0.25s ease;
-}
-.link {
-  padding: var(--space-3) var(--space-4);
-  color: var(--color-text);
-  text-decoration: none;
-  font-size: 0.95rem;
-  position: relative;
-  z-index: 1;
-  transition: color 0.2s ease;
-}
-.link:hover {
-  color: var(--color-brand);
-}
-.active {
-  border-radius: var(--radius-md);
-  margin: 0 var(--space-2);
-}
-.link.active {
-  background-color: var(--color-brand-soft);
-  border-color: var(--color-brand);
-  color: var(--color-brand);
-}
 @media (min-width: 1024px) {
   .sidebar {
     display: flex;
@@ -53,31 +12,88 @@
     border-right: 1px solid var(--color-border);
   }
 }
+
+/* Le PNG est carré avec un fond crème : on ne garde que le disque orange */
 .logo {
-  height: 48px;
+  height: 72px;
   width: auto;
-  margin-top: var(--space-4);
-  margin-bottom: var(--space-4);
+  aspect-ratio: 1;
+  clip-path: circle(41% at 50% 48%);
+  margin-block: var(--space-4);
 }
+
 .nav {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  position: relative;
 }
+.indicator {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  background-color: var(--color-brand-soft);
+  border-radius: var(--radius-md);
+  transition:
+    top 0.25s ease,
+    height 0.25s ease;
+}
+
 .link {
-  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
   color: var(--color-text);
   text-decoration: none;
   font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s ease;
 }
 .link:hover {
   color: var(--color-brand);
 }
+.icon {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease;
+}
+.link:hover .icon {
+  color: var(--color-brand);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Lien actif : fond brun léger + barre orange du logo à gauche */
+.link.active {
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-weight: 600;
+}
+.link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+}
+.link.active .icon {
+  color: var(--color-brand);
+}
+
 .subLabel {
-  display: block;
   font-size: 0.75rem;
+  font-weight: 400;
   color: var(--color-text-muted);
   text-transform: capitalize;
 }

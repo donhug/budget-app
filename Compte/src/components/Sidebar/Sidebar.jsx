@@ -57,12 +57,15 @@ function Sidebar() {
             }
             onMouseEnter={handleEnter}
           >
-            {link.label}
-            {link.isHistory && pastMonthKey && (
-              <span className={style.subLabel}>
-                {formatMonth(pastMonthKey)}
-              </span>
-            )}
+            <link.icon className={style.icon} aria-hidden="true" />
+            <span className={style.text}>
+              {link.label}
+              {link.isHistory && pastMonthKey && (
+                <span className={style.subLabel}>
+                  {formatMonth(pastMonthKey)}
+                </span>
+              )}
+            </span>
           </NavLink>
         ))}
       </nav>

@@ -25,6 +25,7 @@ function MobileNav({ onClose }) {
             }
             onClick={onClose}
           >
+            <link.icon className={style.icon} aria-hidden="true" />
             {link.label}
           </NavLink>
         ))}
