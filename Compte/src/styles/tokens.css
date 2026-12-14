@@ -33,6 +33,16 @@
   --radius-lg: 16px; /* haut des modales en bas d'écran (bottom sheet) */
   --radius-pill: 999px; /* pastilles et boutons arrondis */
 
+  /* Carte vitrine (MonthSummary) : identique en clair et en sombre */
+  --gradient-hero: linear-gradient(
+    135deg,
+    #913c16 0%,
+    #a4481c 55%,
+    #b8561c 100%
+  );
+  --color-on-hero: #fdf6ea;
+  --shadow-hero: 0 6px 18px rgba(145, 60, 22, 0.25);
+
   /* Autres */
   --color-overlay: rgba(0, 0, 0, 0.5); /* voile derrière les modales */
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
