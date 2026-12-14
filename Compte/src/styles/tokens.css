@@ -3,7 +3,9 @@
   --color-brand: #7c3aed;
   --color-brand-hover: #6d28d9;
   --color-brand-soft: rgba(124, 58, 237, 0.12);
-  --color-surface-accend: #f3f0fb;
+  --color-surface-accent: #f3f0fb;
+  /* Texte posé sur un fond plein (marque, dépense, épargne…) */
+  --color-on-fill: #ffffff;
 
   /* Neutres */
   --color-bg: #ffffff;
@@ -24,8 +26,13 @@
   --space-3: 1rem;
   --space-4: 1.5rem;
 
-  /* Autres */
+  /* Rayons */
   --radius-md: 12px;
+  --radius-lg: 16px; /* haut des modales en bas d'écran (bottom sheet) */
+  --radius-pill: 999px; /* pastilles et boutons arrondis */
+
+  /* Autres */
+  --color-overlay: rgba(0, 0, 0, 0.5); /* voile derrière les modales */
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
 
   /* warning */
@@ -42,8 +49,10 @@
     /* Marque */
     --color-brand: #a78bfa;
     --color-brand-hover: #c4b5fd;
-    --color-surface-accend: #2a2438;
-    --color-brand-soft: rgba(124, 58, 237, 0.15);
+    --color-surface-accent: #2a2438;
+    --color-brand-soft: rgba(167, 139, 250, 0.15);
+    /* Les fonds pleins sont clairs en sombre : texte foncé pour garder le contraste */
+    --color-on-fill: #121212;
 
     --color-bg: #121212;
     --color-surface: #1e1e1e;

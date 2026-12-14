@@ -72,7 +72,7 @@
   background-color: var(--color-brand);
   border: none;
   border-radius: var(--radius-md);
-  color: #ffffff;
+  color: var(--color-on-fill);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;

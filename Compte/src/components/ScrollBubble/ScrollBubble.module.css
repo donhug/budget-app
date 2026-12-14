@@ -16,7 +16,7 @@
   border: none;
   border-radius: 50%;
   background-color: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-fill);
   font-size: 1.25rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   cursor: pointer;
@@ -44,7 +44,7 @@
     width: auto;
     height: auto;
     padding: var(--space-2) var(--space-4);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
   }
 
   .label {

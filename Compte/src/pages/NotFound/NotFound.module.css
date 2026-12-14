@@ -30,7 +30,7 @@
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background-color: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-fill);
   border-radius: var(--radius-md);
   text-decoration: none;
   font-weight: 600;

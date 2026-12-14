@@ -40,7 +40,7 @@
 .dangerBtn {
   border: 1px solid var(--color-expense);
   background-color: var(--color-expense);
-  color: #ffffff;
+  color: var(--color-on-fill);
 }
 .grid {
   display: grid;
@@ -110,7 +110,7 @@
   border: 2px solid var(--color-border);
   border-radius: 50%;
   background-color: var(--color-bg);
-  color: #ffffff;
+  color: var(--color-on-fill);
   font-size: 0.7rem;
 }
 .selectable:hover {
