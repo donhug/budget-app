@@ -1,7 +1,7 @@
+/* Même principe que OperationList : une carte blanche, des lignes fines */
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -9,44 +9,76 @@
   margin-bottom: var(--space-3);
 }
 .title {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-muted);
 }
 .noRule {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
   color: var(--color-text-muted);
 }
+
+/* Mobile : icône | libellé + période | montant, actions sous le montant.
+   Grille pour garder de la place au libellé sur petit écran. */
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon body amount"
+    "icon body actions";
+  align-items: center;
+  column-gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }
-.itemExpense {
+.typeIcon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+.typeIcon.expense {
   background-color: var(--color-expense-bg);
 }
-.itemIncome {
+.typeIcon.income {
   background-color: var(--color-income-bg);
 }
-.mainRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
+.body {
+  grid-area: body;
+  min-width: 0;
 }
 .label {
   margin: 0;
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* Période : pastille teintée de brun, détachée du libellé */
+.dates {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0.125rem var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 30%, transparent);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-brand);
 }
 .amount {
+  grid-area: amount;
+  justify-self: end;
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .expense {
   color: var(--color-expense);
@@ -54,56 +86,42 @@
 .income {
   color: var(--color-income);
 }
-.datesRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  font-size: 0.9rem;
-  color: var(--color-text);
-}
 
 .actions {
+  grid-area: actions;
+  justify-self: end;
   display: flex;
-  justify-content: flex-end;
-  gap: var(--space-4);
+  gap: var(--space-1);
 }
-.editBtn {
-  padding: var(--space-2) var(--space-4);
-  background-color: var(--color-brand);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-on-fill);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-}
-.editBtn:hover {
-  background-color: var(--color-brand-hover);
-}
-.deleteBtn {
-  align-self: flex-end;
-  display: flex;
-  align-items: center;
+.iconBtn {
+  display: grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
+  padding: 0;
   background: none;
   border: none;
   border-radius: 50%;
-  padding: 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 1rem;
   cursor: pointer;
   transition:
     color 0.2s ease,
     background-color 0.2s ease;
 }
+.iconBtn:hover {
+  color: var(--color-brand);
+  background-color: var(--color-brand-soft);
+}
 .deleteBtn:hover {
   color: var(--color-expense);
-}
-.deleteBtn:active {
   background-color: var(--color-expense-bg);
+}
+
+/* Écran large : tout sur une ligne, actions en 4e colonne */
+@media (min-width: 768px) {
+  .item {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "icon body amount actions";
+  }
 }
