@@ -1,0 +1,82 @@
+/* Même carte « vitrine » que MonthSummary : brun du logo + filigrane */
+.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  box-shadow: var(--shadow-hero);
+  color: var(--color-on-hero);
+}
+.card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -2.5rem;
+  right: -2.5rem;
+  width: 11rem;
+  aspect-ratio: 1;
+  background: url("../../assets/LOGO.webp") center / cover no-repeat;
+  clip-path: circle(41% at 50% 48%);
+  opacity: 0.12;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.total {
+  margin: var(--space-3) 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.totalLabel {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.totalValue {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Intérêts : pastille translucide, comme le report du mois */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.14);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Aucun compte : message simple, sans montant */
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.emptyIcon {
+  flex-shrink: 0;
+  font-size: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .totalValue {
+    font-size: 2.5rem;
+  }
+}

@@ -13,6 +13,7 @@ import {
   getTotalInterestAccounts,
 } from "../../services/savings";
 import { formatBalance } from "../../utils/format";
+import SavingsSummary from "../../components/SavingsSummary/SavingsSummary";
 import DeleteAccountConfirmation from "../../components/DeleteAccountConfirmation/DeleteAccountConfirmation";
 function Savings() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,30 +89,31 @@ function Savings() {
   return (
     <div className={style.page}>
       <h2 className={style.title}>Épargnes</h2>
-      {!hasAccounts ? (
-        <h3> pas de compte</h3>
-      ) : (
-        <h3>TOTAL = {formatBalance(totalBalanceAccounts)} </h3>
-      )}
-      <h3>RATE={formatBalance(totalInterest)}</h3>
-      <div className={style.toolbar}>
-        <button
-          className={style.toolbarBtn}
-          type="button"
-          onClick={handleToggleDeleteMode}
-        >
-          {isDeleteMode ? "Annuler" : "Supprimer des comptes"}
-        </button>
-        {isDeleteMode && selectedIds.length !== 0 && (
+      <SavingsSummary
+        hasAccounts={hasAccounts}
+        totalBalance={totalBalanceAccounts}
+        totalInterest={totalInterest}
+      />
+      {hasAccounts && (
+        <div className={style.toolbar}>
           <button
-            className={style.dangerBtn}
+            className={style.toolbarBtn}
             type="button"
-            onClick={() => setIsConfirmDelete(true)}
+            onClick={handleToggleDeleteMode}
           >
-            Supprimer ({selectedCount})
+            {isDeleteMode ? "Annuler" : "Supprimer des comptes"}
           </button>
-        )}
-      </div>
+          {isDeleteMode && selectedIds.length !== 0 && (
+            <button
+              className={style.dangerBtn}
+              type="button"
+              onClick={() => setIsConfirmDelete(true)}
+            >
+              Supprimer ({selectedCount})
+            </button>
+          )}
+        </div>
+      )}
 
       <div className={style.grid}>
         {accounts.map((account) => {
