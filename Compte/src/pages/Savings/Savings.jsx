@@ -9,6 +9,7 @@ import {
   getCatalogEntry,
   getAccountBalance,
   getAccountFillPercent,
+  getTotalAccountsBalance,
 } from "../../services/savings";
 import { formatBalance } from "../../utils/format";
 import DeleteAccountConfirmation from "../../components/DeleteAccountConfirmation/DeleteAccountConfirmation";
@@ -25,6 +26,8 @@ function Savings() {
   const accountNames = accounts
     .filter((account) => selectedIds.includes(account.id))
     .map((account) => account.name);
+  const isAccounts = accounts.length === 0;
+  const totalBalanceAccouts = getTotalAccountsBalance(accounts);
   /**
    * Construit un compte d'épargne à partir des valeurs de la modale, puis l'ajoute à la liste.
    * Le plafond et le taux ne sont stockés que si l'utilisateur pouvait les modifier
@@ -83,6 +86,12 @@ function Savings() {
   return (
     <div className={style.page}>
       <h2 className={style.title}>Épargnes</h2>
+      {isAccounts === true ? (
+        <h3> pas de compte</h3>
+      ) : (
+        <h3>TOTAL = {formatBalance(totalBalanceAccouts)} </h3>
+      )}
+
       <div className={style.toolbar}>
         <button
           className={style.toolbarBtn}
