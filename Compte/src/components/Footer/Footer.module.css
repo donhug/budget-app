@@ -1,13 +1,23 @@
+/* Footer foncé dans les deux modes : on redéfinit localement les tokens
+   pour que tous les éléments du footer suivent sans toucher au reste de l'app. */
 .footer {
+  --color-text: #f3ede6;
+  --color-text-muted: #c9bcb0;
+  --color-brand: #e8a46c;
+  --color-brand-soft: rgba(232, 164, 108, 0.15);
+  --color-border: rgba(255, 255, 255, 0.12);
   position: sticky;
   bottom: 0;
   z-index: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  margin: var(--space-4) var(--space-3) var(--space-3);
   padding: var(--space-4) var(--space-3);
-  background-color: var(--color-surface-accent);
-  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: #2b211c;
+  color: var(--color-text);
+  text-align: center;
 }
 .grid {
   display: grid;
@@ -20,6 +30,7 @@
 .block {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-2);
 }
 .blockTitle {
@@ -44,7 +55,7 @@
 }
 .date {
   font-size: 0.85rem;
-  columns: var(--color-text-muted);
+  color: var(--color-text-muted);
   text-transform: capitalize;
 }
 .item {
@@ -54,6 +65,7 @@
 }
 .proverb {
   margin: 0;
+  max-width: 40ch;
   font-size: 0.85rem;
   font-style: italic;
   color: var(--color-text-muted);
@@ -61,6 +73,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
 }
 .actionBtn {
@@ -122,16 +135,11 @@
   outline: 2px solid;
 }
 @media (min-width: 768px) {
+  /* Colonnes à la taille de leur contenu, groupées au centre :
+     moins de vide entre les blocs qu'avec 3 × 1fr */
   .grid {
-    max-width: none;
-    grid-template-columns: repeat(3, 1fr);
-    justify-content: space-between;
-  }
-}
-@media (min-width: 1024px) {
-  .bottomBar {
-    flex-direction: row;
-    justify-content: space-between;
-    text-align: left;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    justify-content: center;
+    column-gap: 3rem;
   }
 }
