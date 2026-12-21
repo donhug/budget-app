@@ -10,6 +10,8 @@ Application de gestion de budget mois par mois
 - main = production : chaque merge est déployé automatiquement
 - Chaque branche poussée a un déploiement de prévisualisation sur Vercel : tester dessus avant de merger
 - Après un merge : git switch main, git pull, git fetch --prune, git branch -d `<branche>`
+- Avant une grosse branche : un tag sur main pour pouvoir revenir en arrière (ex. `v1.3-avant-refonte`, créé le 21/12)
+- PR Dependabot (mises à jour de dépendances) : à merger après les autres PR si elles ne touchent pas package.json, puis git pull et npm install. Si npm install modifie seulement package-lock.json (ex. lignes `"libc"` retirées par un npm plus ancien que celui de Dependabot) : `git restore package-lock.json`, ne pas commiter ce bruit
 - Formatage : Prettier installé dans le projet (`npm run format`), lint avec `npm run lint`
 
 ## Modèle de données — décisions
@@ -75,9 +77,11 @@ Application de gestion de budget mois par mois
 - services/backup.js : buildObjectExport (objet de sauvegarde), validateObjectImport (renvoie un message d'erreur ou null)
 - utils/dates.js : getCurrentMonth, getNextMonth, getPreviousMonth, formatMonth, toMonthKey, parseMonthKey, isMonthKey (regex), getYearsOption(startYear), startOfDay, getDaysSince (jours de calendrier), getSaveLabel
 - utils/format.js : formatBalance, qui formate TOUS les montants en euros (Intl.NumberFormat fr-FR)
+- utils/display.js : petits calculs d'affichage à partir de nombres déjà calculés (getDelta(current, reference) : écart, ou null si une valeur manque)
 - utils/checks.js : isPlainObject (objet, non null, pas un tableau)
 - utils/downloadObject.js : downloadObject(data, fileName), générique (Blob + lien temporaire)
 - hooks/ : useClock (heure mise à jour chaque seconde), useBudgetVersion (compteur incrémenté à chaque "budget-updated")
+- styles/tokens.css : variables CSS (palette brune du logo, clair / sombre, espacements, rayons, échelle de 6 tailles de texte --font-xs à --font-2xl)
 - constants/ : NAV_LINKS, MONTHS, META_APP / META_SCHEMA_VERSION, VERSION_APP, ERROR_* (messages d'import), BUDGET_UPDATED_EVENT, PROVERBS, SQUIRREL_MOODS
 - pages/ : CurrentMonth ("/"), ChangesRules ("/rules-changes"), UnderConstruction (dashboard, savings, account), NotFound ("\*")
 - components/ : MonthSummary, OperationList, OperationFormModal, DeleteConfirmation, MonthPicker, Sidebar, MobileNav, Header, Footer, RuleList, EditModal, ScrollBubble
@@ -228,6 +232,7 @@ Application de gestion de budget mois par mois
 - Les reports et soldes étant CALCULÉS, corriger un mois passé met à jour automatiquement les mois suivants et le solde en cours : avertissement affiché dans la modale d'ajout ET dans la confirmation de suppression.
 - **Menu mobile :** pas de surlignage « Historique » sur un mois passé (CHOIX VOLONTAIRE : le menu mobile est fermé pendant la navigation).
 - **Sidebar :** le mois passé est reconnu avec useMatch("/month/:monthKey"), puis vérifié (isMonthKey + état "past") ; le mois est affiché en sous-titre d'« Historique ».
+- **Ton de l'app :** alternance volontaire du « tu » et du « vous » (cordial et amical).
 - Grille de l'Historique volontairement sobre (21/12) : le solde de chaque mois suffit, pas de pastille animée sur le mois en cours (le contour le signale déjà).
 
 ### Phase 1 — affichage seul
@@ -364,7 +369,7 @@ Avant le merge :
   - Composant `AccountHistory` (prop `account`), affiché dans SavingsAccount. Option B (liste unique chronologique) : avec le modèle à dates V3.
   - Fait : `.map()` des mois (`Object.entries(…).reverse()`) puis `.map()` des opérations ; titre « Retraits et dépôts » pour le cash ; section « Mouvements en espèces » (cash seulement, `<h2>`), date affichée `split("-").reverse().join("/")` ; un message vide par section.
   - Piège rencontré : `.reverse()` MODIFIE le tableau d'origine. Sur `account.movements`, le StrictMode (double affichage en dev) le retournait deux fois → « ne fait rien ». Retourner une copie : `movements.toReversed()` (ou `[...movements].reverse()`). Sur `Object.entries(…)`, pas de souci : tableau neuf à chaque affichage.
-- [ ] CSS de l'historique, `npm run format` / `lint` / `build` sur le Mac, parcours complet sur la preview (comptes, versements, liquide, export / suppression / réimport), merge sur main, déploiement Vercel
+- [x] CSS de l'historique, merge sur main le 06/12 (PR #20)
 
 ### Phase 2
 
@@ -379,15 +384,34 @@ Avant le merge :
 
 ---
 
+## Fait — Refonte CSS (branche style/refonte-css, mergée le 21/12, PR #22)
+
+Tag `v1.3-avant-refonte` (a9b73cc) = main juste avant la refonte. VERSION_APP inchangée (V1.3).
+
+- **Tokens** (styles/tokens.css) : palette brune tirée du logo, couleurs on-fill et overlay, rayons, contraste du mode sombre corrigé ; échelle de 6 tailles de texte (--font-xs à --font-2xl) à la place des tailles en dur
+- **Navigation et listes** : icônes dans la sidebar et le menu mobile, listes allégées
+- **Icônes** : Font Awesome remplacé par Lucide (`react-icons/lu`), sauf l'icône GitHub du footer (`react-icons/fa6`, Lucide n'a pas les logos de marques)
+- **MonthSummary** : carte vitrine, variation par rapport au mois précédent (getDelta, utils/display.js), logo en filigrane
+- **Règles et changements** : actions toujours visibles, période en pastille
+- **En-tête de la page Épargne** : total épargné et intérêts estimés sur un an
+  - `getTotalAccountsBalance(accounts)` et `getTotalInterestAccounts(accounts)` (services/savings.js), écrites par Hugo : jamais stockées, 0 si la liste est vide, comptes sans taux ignorés
+  - Ligne des intérêts masquée si aucun compte n'a de taux ; sans compte, « Vous n'avez pas encore créé de compte » au lieu du total
+- **Footer** : carte brun foncé centrée, colonnes à la largeur de leur contenu
+- Volontairement inchangés : page d'un compte et son historique, grille de l'Historique (sobre)
+- Même jour : PR Dependabot #21 mergée (react-router 8.5.1, vite 8.4.4, cross-spawn 7.1.2)
+- À faire ensuite (nouvelle branche) : tuile « total épargné » du futur dashboard, graphiques d'épargne (phase 2, voir ci-dessus)
+
+---
+
 ## Modèle de données à dates (format de sauvegarde version 3)
 
 ### Pourquoi
 
-Rapprochement avec le relevé bancaire (07/11/2026) : écart de −218,45 €, sans erreur de saisie. Causes :
+Rapprochement avec un vrai relevé bancaire (07/11/2026) : un écart de quelques centaines d'euros, sans erreur de saisie. Causes :
 
-- pas d'opération « solde de départ » (−663,49 €) → à saisir tout de suite, sans code ;
-- règles de novembre comptées alors qu'elles n'étaient pas encore passées à la banque (+443,46 €) → l'app raisonne au MOIS, la banque au JOUR ;
-- frais hors zone euro non suivis (+1,58 €) → réglé : règle CLAUDE passée à −23,18 €.
+- pas d'opération « solde de départ » → à saisir tout de suite, sans code ;
+- règles du mois comptées alors qu'elles n'étaient pas encore passées à la banque → l'app raisonne au MOIS, la banque au JOUR ;
+- frais bancaires hors zone euro non suivis sur un abonnement → réglé en ajustant le montant de la règle.
 - deux opérations rangées dans le mauvais mois, faute de date.
 
 ### Décisions
@@ -422,7 +446,7 @@ Rapprochement avec le relevé bancaire (07/11/2026) : écart de −218,45 €, s
 
 1. ~~**V1.2 historique, phase 1 :** grille des années, routes, page d'un mois passé en lecture~~ — FAIT
 2. ~~**V1.2 historique, phase 2 :** ajouter / supprimer des opérations ponctuelles dans un mois passé~~ — FAIT (V1.2 terminée le 12/11, en 4 jours au lieu de ~2 semaines prévues)
-3. **Épargne (V1.3) :** phase 1 terminée le 06/12 (démo le 24/11) — merge sur main après le CSS et la vérification sur la preview. Phase 2 : voir la section « V1.3 — Épargne »
+3. **Épargne (V1.3) :** phase 1 mergée le 06/12 (PR #20) ; refonte CSS et en-tête Épargne mergés le 21/12 (PR #22). Phase 2 : voir la section « V1.3 — Épargne »
 4. **Modèle à dates :** dates et jours, statut calculé, solde à ce jour, origin "adjustment", centimes (si retenu), format version 3, migrateV2toV3 ; ajouter le champ date à la modale des mois passés
 5. **Plus tard :** pointage, import CSV bancaire, ajustement bancaire proposé en début de mois
 6. **Idées retenues (16/12, dans l'ordre) :** objectifs d'épargne (ex. « Vacances : 1 200 € pour juin », jauge, montant mensuel nécessaire) ; catégories d'opérations + statistiques (champ category à prévoir dans la migration v3 pour éviter une v4) ; dashboard (solde du mois, prochain prélèvement, total épargné, écureuil) ; données de démo pour la première visite ; app téléphone (PWA) après la V2 avec backend.
