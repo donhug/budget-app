@@ -10,7 +10,7 @@
 }
 .title {
   margin: 0 0 var(--space-2);
-  font-size: 1rem;
+  font-size: var(--font-md);
   font-weight: 600;
   color: var(--color-text-muted);
 }
@@ -18,7 +18,7 @@
   margin: 0;
   padding-block: var(--space-2);
   border-top: 1px solid var(--color-border);
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   color: var(--color-text-muted);
 }
 
@@ -68,7 +68,7 @@
   border: 1px solid color-mix(in srgb, var(--color-brand) 30%, transparent);
   border-radius: var(--radius-pill);
   background-color: var(--color-brand-soft);
-  font-size: 0.75rem;
+  font-size: var(--font-xs);
   font-weight: 500;
   color: var(--color-brand);
 }
@@ -103,7 +103,7 @@
   border: none;
   border-radius: 50%;
   color: var(--color-text-muted);
-  font-size: 1rem;
+  font-size: var(--font-md);
   cursor: pointer;
   transition:
     color 0.2s ease,

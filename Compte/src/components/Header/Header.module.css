@@ -37,7 +37,7 @@
 .appName {
   margin: 0;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   color: var(--color-brand);
 }
 

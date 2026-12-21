@@ -60,7 +60,7 @@
   padding: var(--space-3);
   color: var(--color-text);
   text-decoration: none;
-  font-size: 1rem;
+  font-size: var(--font-md);
   border-radius: var(--radius-md);
 }
 .link:hover {

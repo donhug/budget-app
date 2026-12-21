@@ -9,7 +9,7 @@
 }
 .title {
   margin: 0 0 var(--space-2);
-  font-size: 1rem;
+  font-size: var(--font-md);
   font-weight: 600;
   color: var(--color-text-muted);
 }
@@ -74,7 +74,7 @@
   border-radius: 50%;
   padding: 0;
   color: var(--color-text-muted);
-  font-size: 1rem;
+  font-size: var(--font-md);
   cursor: pointer;
   transition:
     opacity 0.15s ease,
@@ -102,7 +102,7 @@
   margin: 0;
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-border);
-  font-size: 1rem;
+  font-size: var(--font-md);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

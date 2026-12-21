@@ -38,7 +38,7 @@
 }
 .message {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--font-md);
   text-align: center;
 }
 .actions {
@@ -53,7 +53,7 @@
   border: none;
   border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--font-md);
   cursor: pointer;
 }
 .dangerBtn:hover {
@@ -64,6 +64,6 @@
   background: none;
   color: var(--color-text-muted);
   border: none;
-  font-size: 1rem;
+  font-size: var(--font-md);
   cursor: pointer;
 }

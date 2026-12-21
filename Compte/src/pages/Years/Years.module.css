@@ -6,7 +6,7 @@
 .title {
   margin: 0;
   text-align: center;
-  font-size: 1.5rem;
+  font-size: var(--font-xl);
   color: var(--color-text);
   padding-bottom: var(--space-2);
   border-bottom: 2px solid var(--color-brand);
@@ -34,13 +34,13 @@
   text-decoration: none;
 }
 .monthName {
-  font-size: 0.85rem;
+  font-size: var(--font-sm);
   font-weight: 600;
   text-transform: capitalize;
 }
 .amount {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
 }
 .positive {
@@ -109,6 +109,6 @@
   }
   .monthName,
   .amount {
-    font-size: 0.95rem;
+    font-size: var(--font-md);
   }
 }

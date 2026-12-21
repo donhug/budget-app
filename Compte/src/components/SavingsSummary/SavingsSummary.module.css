@@ -24,7 +24,7 @@
 
 .eyebrow {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--font-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -36,11 +36,11 @@
   flex-direction: column;
 }
 .totalLabel {
-  font-size: 0.85rem;
+  font-size: var(--font-sm);
   opacity: 0.85;
 }
 .totalValue {
-  font-size: 2.25rem;
+  font-size: var(--font-2xl);
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -56,7 +56,7 @@
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.14);
-  font-size: 0.85rem;
+  font-size: var(--font-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -67,16 +67,10 @@
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   font-weight: 500;
 }
 .emptyIcon {
   flex-shrink: 0;
   font-size: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .totalValue {
-    font-size: 2.5rem;
-  }
 }

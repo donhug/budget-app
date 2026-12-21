@@ -7,7 +7,7 @@
 .title {
   margin: 0;
   text-align: center;
-  font-size: 1.5rem;
+  font-size: var(--font-xl);
   color: var(--color-text);
   padding-bottom: var(--space-2);
   border-bottom: 2px solid var(--color-brand);
@@ -22,13 +22,13 @@
 .sectionTitle {
   margin: 0;
   font-size: 0;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   font-weight: 600;
   color: var(--color-text);
 }
 .empty {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   color: var(--color-text-muted);
   font-style: italic;
 }
