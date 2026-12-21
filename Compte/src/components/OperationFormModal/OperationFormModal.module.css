@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -16,7 +16,7 @@
   overflow-y: auto;
   background-color: var(--color-bg);
   padding: var(--space-4);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   animation: slideUp 0.25s ease-out;
   position: relative;
 }
@@ -26,7 +26,7 @@
   gap: var(--space-1);
 }
 .field label {
-  font-size: 0.875rem;
+  font-size: var(--font-sm);
   font-weight: 600;
   color: var(--color-text-muted);
 }
@@ -34,7 +34,7 @@
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: 1rem;
+  font-size: var(--font-md);
   background-color: var(--color-bg);
   color: var(--color-text);
 }
@@ -112,7 +112,7 @@
   text-align: center;
 }
 .radioInput:checked + .radioChip {
-  color: #ffffff;
+  color: var(--color-on-fill);
 }
 .radioInput:checked + .radioChip.chipExpense {
   background-color: var(--color-expense);
@@ -139,8 +139,8 @@
   display: inline-block;
   width: 1rem;
   height: 1rem;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, var(--color-on-fill) 40%, transparent);
+  border-top-color: var(--color-on-fill);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }
@@ -168,10 +168,10 @@
   justify-content: center;
   padding: var(--space-3);
   background-color: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-fill);
   border: none;
   border-radius: var(--radius-md);
-  font-size: 1rem;
+  font-size: var(--font-md);
   font-weight: 600;
   cursor: pointer;
 }

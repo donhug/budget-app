@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaXmark, FaCircleInfo } from "react-icons/fa6";
+import { LuX, LuInfo } from "react-icons/lu";
 import style from "./CreateAccountModal.module.css";
 import { SAVINGS_CATALOG } from "../../constants/accounts";
 import { getCatalogEntry } from "../../services/savings";
@@ -77,11 +77,11 @@ function CreateAccountModal({ onSubmit, onClose }) {
           onClick={onClose}
           aria-label="Fermer"
         >
-          <FaXmark />
+          <LuX />
         </button>
         <h2 className={style.heading}>Ajouter un compte d'épargne</h2>
         <div className={style.warning}>
-          <FaCircleInfo />
+          <LuInfo />
           <p>
             Livret : compte permettant de mettre de l’argent de côté et de
             percevoir des intérêts. <br />

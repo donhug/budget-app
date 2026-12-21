@@ -146,3 +146,39 @@ export function getAccountOperationsByMonth(account) {
   }
   return result;
 }
+
+/**
+ * Calcule le total épargné : la somme des soldes de tous les comptes d'épargne.
+ * Jamais stocké, toujours recalculé (chaque solde vient de `getAccountBalance`).
+ * Une liste vide donne 0 : c'est à l'affichage de décider s'il montre « 0 € »
+ * ou un message « aucun compte ».
+ *
+ * @param {Array<object>} accounts - la liste des comptes d'épargne
+ * @returns {number} - le total des soldes, en euros (0 si la liste est vide)
+ */
+export function getTotalAccountsBalance(accounts) {
+  let total = 0;
+  for (const account of accounts) {
+    total = total + getAccountBalance(account);
+  }
+  return total;
+}
+/**
+ * Calcule le total des intérêts : la somme des intérêts de tous les comptes d'épargne.
+ * les intérêts sont estimés sur un an, si un compte n'a pas de taux il est ignoré.
+ * Jamais stocké, toujours recalculé (chaque interet vient de `getInterest`).
+ * Une liste vide donne 0 : c'est à l'affichage de décider s'il montre « 0 € »
+ *
+ * @param {Array<object>} accounts - la liste des comptes d'épargne
+ * @returns {number} - le total des intérêts, en euros (0 si la liste est vide)
+ */
+export function getTotalInterestAccounts(accounts) {
+  let total = 0;
+  for (const account of accounts) {
+    const interest = getInterest(account);
+    if (interest !== null) {
+      total = total + interest;
+    }
+  }
+  return total;
+}

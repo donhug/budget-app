@@ -10,12 +10,12 @@
 }
 .sectionTitle {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   color: var(--color-text);
 }
 .empty {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   font-style: italic;
   color: var(--color-text-muted);
 }
@@ -31,7 +31,7 @@
 
 .monthTitle {
   margin: 0 0 var(--space-1) 0;
-  font-size: 0.8rem;
+  font-size: var(--font-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -60,7 +60,7 @@
 }
 .date {
   flex-shrink: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-sm);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

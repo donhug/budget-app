@@ -1,16 +1,16 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-overlay);
   display: flex;
   align-items: flex-start;
   z-index: 200;
 }
 .sheet {
   width: 100%;
-  background-color: var(--color-surface-accend);
+  background-color: var(--color-surface-accent);
   padding: var(--space-4);
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -54,23 +54,31 @@
   color: var(--color-brand);
 }
 .link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-3);
   color: var(--color-text);
   text-decoration: none;
-  font-size: 1rem;
+  font-size: var(--font-md);
   border-radius: var(--radius-md);
 }
 .link:hover {
   background-color: var(--color-brand-soft);
   color: var(--color-brand);
 }
-.active {
-  border-radius: var(--radius-md);
-  margin: 0 var(--space-2);
+.icon {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
 }
 .link.active {
   background-color: var(--color-brand-soft);
-  border-color: var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 600;
+}
+.link:hover .icon,
+.link.active .icon {
   color: var(--color-brand);
 }
 @media (min-width: 1024px) {

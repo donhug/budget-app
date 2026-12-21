@@ -2,15 +2,18 @@ import style from "./Savings.module.css";
 import CreateAccountModal from "../../components/CreateAccountModal/CreateAccountModal";
 import { useState, useMemo } from "react";
 import { Link } from "react-router";
-import { FaPlus, FaCheck } from "react-icons/fa6";
+import { LuPlus, LuCheck } from "react-icons/lu";
 import { getAccounts, setAccounts } from "../../services/storage";
 import { useBudgetVersion } from "../../hooks/useBudgetVersion";
 import {
   getCatalogEntry,
   getAccountBalance,
   getAccountFillPercent,
+  getTotalAccountsBalance,
+  getTotalInterestAccounts,
 } from "../../services/savings";
 import { formatBalance } from "../../utils/format";
+import SavingsSummary from "../../components/SavingsSummary/SavingsSummary";
 import DeleteAccountConfirmation from "../../components/DeleteAccountConfirmation/DeleteAccountConfirmation";
 function Savings() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,6 +28,9 @@ function Savings() {
   const accountNames = accounts
     .filter((account) => selectedIds.includes(account.id))
     .map((account) => account.name);
+  const hasAccounts = accounts.length > 0;
+  const totalBalanceAccounts = getTotalAccountsBalance(accounts);
+  const totalInterest = getTotalInterestAccounts(accounts);
   /**
    * Construit un compte d'épargne à partir des valeurs de la modale, puis l'ajoute à la liste.
    * Le plafond et le taux ne sont stockés que si l'utilisateur pouvait les modifier
@@ -83,24 +89,31 @@ function Savings() {
   return (
     <div className={style.page}>
       <h2 className={style.title}>Épargnes</h2>
-      <div className={style.toolbar}>
-        <button
-          className={style.toolbarBtn}
-          type="button"
-          onClick={handleToggleDeleteMode}
-        >
-          {isDeleteMode ? "Annuler" : "Supprimer des comptes"}
-        </button>
-        {isDeleteMode && selectedIds.length !== 0 && (
+      <SavingsSummary
+        hasAccounts={hasAccounts}
+        totalBalance={totalBalanceAccounts}
+        totalInterest={totalInterest}
+      />
+      {hasAccounts && (
+        <div className={style.toolbar}>
           <button
-            className={style.dangerBtn}
+            className={style.toolbarBtn}
             type="button"
-            onClick={() => setIsConfirmDelete(true)}
+            onClick={handleToggleDeleteMode}
           >
-            Supprimer ({selectedCount})
+            {isDeleteMode ? "Annuler" : "Supprimer des comptes"}
           </button>
-        )}
-      </div>
+          {isDeleteMode && selectedIds.length !== 0 && (
+            <button
+              className={style.dangerBtn}
+              type="button"
+              onClick={() => setIsConfirmDelete(true)}
+            >
+              Supprimer ({selectedCount})
+            </button>
+          )}
+        </div>
+      )}
 
       <div className={style.grid}>
         {accounts.map((account) => {
@@ -147,7 +160,7 @@ function Savings() {
               onClick={() => handleToggleSelected(account.id)}
             >
               <span className={style.checkMark} aria-hidden="true">
-                {isSelected && <FaCheck />}
+                {isSelected && <LuCheck />}
               </span>
               {tileContent}
             </button>
@@ -159,7 +172,7 @@ function Savings() {
           onClick={() => setIsModalOpen(true)}
           disabled={isDeleteMode}
         >
-          <FaPlus className={style.addIcon} />
+          <LuPlus className={style.addIcon} />
           Ajouter un compte ou une épargne
         </button>
       </div>

@@ -1,5 +1,6 @@
 import style from "./Footer.module.css";
-import { FaGithub, FaCircleInfo, FaDownload, FaUpload } from "react-icons/fa6";
+import { FaGithub } from "react-icons/fa6";
+import { LuInfo, LuDownload, LuUpload } from "react-icons/lu";
 import {
   buildObjectExport,
   migrateV1toV2,
@@ -137,10 +138,10 @@ function Footer() {
               className={style.actionBtn}
               onClick={handleExport}
             >
-              <FaDownload /> Sauvegarder
+              <LuDownload /> Sauvegarder
             </button>
             <label className={style.actionBtn}>
-              <FaUpload /> Importer
+              <LuUpload /> Importer
               <input
                 type="file"
                 accept=".json"
@@ -157,7 +158,7 @@ function Footer() {
           HF — Hugo Finances · {VERSION_APP} · © 2026
         </p>
         <p className={style.warning}>
-          <FaCircleInfo />
+          <LuInfo />
           Vos données sont enregistrées uniquement dans ce navigateur. Effacer
           les données de navigation / des sites ou changer d'appareil les
           supprimera. Pensez à « Sauvegarder » de temps en temps, avec le bouton

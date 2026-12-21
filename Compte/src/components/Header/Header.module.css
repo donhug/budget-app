@@ -22,9 +22,12 @@
   align-items: center;
   gap: var(--space-2);
 }
+/* Même découpe ronde que dans la sidebar */
 .logo {
-  height: 32px;
+  height: 40px;
   width: auto;
+  aspect-ratio: 1;
+  clip-path: circle(41% at 50% 48%);
 }
 .divider {
   width: 1px;
@@ -34,7 +37,7 @@
 .appName {
   margin: 0;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   color: var(--color-brand);
 }
 

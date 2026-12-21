@@ -1,39 +1,45 @@
 import style from "./OperationList.module.css";
 import { formatBalance } from "../../utils/format";
-import { FaTrashCan } from "react-icons/fa6";
+import {
+  LuArrowDownLeft,
+  LuArrowUpRight,
+  LuPiggyBank,
+  LuTrash2,
+} from "react-icons/lu";
 function OperationList({ title, operations, total, onDelete }) {
   return (
     <div className={style.list}>
       <h2 className={style.title}>{title}</h2>
       {operations.map((op) => {
         const isSaving = op.accountId !== undefined;
-        const itemClass = isSaving
-          ? style.itemSaving
-          : op.type === "expense"
-            ? style.itemExpense
-            : style.itemIncome;
         const amountClass = isSaving
           ? style.saving
           : op.type === "expense"
             ? style.expense
             : style.income;
+        const TypeIcon = isSaving
+          ? LuPiggyBank
+          : op.type === "expense"
+            ? LuArrowUpRight
+            : LuArrowDownLeft;
         return (
-          <div key={op.id} className={`${style.item} ${itemClass}`}>
-            <div className={style.mainRow}>
-              <p className={style.label}>{op.label}</p>
-              <p className={`${style.amount} ${amountClass}`}>
-                {op.type === "income" ? "+" : ""}
-                {formatBalance(op.value)}
-              </p>
-            </div>
+          <div key={op.id} className={style.item}>
+            <span className={`${style.typeIcon} ${amountClass}`}>
+              <TypeIcon aria-hidden="true" />
+            </span>
+            <p className={style.label}>{op.label}</p>
+            <p className={`${style.amount} ${amountClass}`}>
+              {op.type === "income" ? "+" : ""}
+              {formatBalance(op.value)}
+            </p>
             {onDelete && (
               <button
                 type="button"
                 onClick={() => onDelete(op)}
                 className={style.deleteBtn}
-                aria-label="Supprimer l'opération"
+                aria-label={`Supprimer l'opération ${op.label}`}
               >
-                <FaTrashCan />
+                <LuTrash2 />
               </button>
             )}
           </div>

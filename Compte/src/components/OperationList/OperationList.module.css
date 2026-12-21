@@ -1,46 +1,57 @@
+/* Une seule carte blanche par liste, lignes séparées par un filet */
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
 }
 .title {
-  margin: 0;
-  font-size: 1rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-md);
   font-weight: 600;
   color: var(--color-text-muted);
 }
-.mainRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
+
+/* Ligne : icône | libellé | montant | poubelle */
 .item {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }
-.itemExpense {
+.typeIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+/* Le fond reprend la couleur du type, en très léger ; l'icône garde la couleur pleine */
+.typeIcon.expense {
   background-color: var(--color-expense-bg);
 }
-.itemIncome {
+.typeIcon.income {
   background-color: var(--color-income-bg);
 }
+.typeIcon.saving {
+  background-color: var(--color-saving-bg);
+}
 .label {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .amount {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  min-width: 4.5ch;
   text-align: right;
+  white-space: nowrap;
 }
 .expense {
   color: var(--color-expense);
@@ -48,16 +59,14 @@
 .income {
   color: var(--color-income);
 }
-.itemSaving {
-  background-color: var(--color-saving-bg);
-}
 .saving {
   color: var(--color-saving);
 }
+
 .deleteBtn {
-  align-self: flex-end;
-  display: flex;
-  align-items: center;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
   background: none;
@@ -65,19 +74,35 @@
   border-radius: 50%;
   padding: 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-md);
   cursor: pointer;
   transition:
+    opacity 0.15s ease,
     color 0.2s ease,
     background-color 0.2s ease;
 }
 .deleteBtn:hover {
   color: var(--color-expense);
-}
-.deleteBtn:active {
   background-color: var(--color-expense-bg);
 }
+
+/* Souris : poubelle cachée, visible au survol de la ligne ou au clavier.
+   Écran tactile (pas de survol) : elle reste visible, en gris discret. */
+@media (hover: hover) and (pointer: fine) {
+  .deleteBtn {
+    opacity: 0;
+  }
+  .item:hover .deleteBtn,
+  .item:focus-within .deleteBtn {
+    opacity: 1;
+  }
+}
+
 .total {
-  margin: var(--space-2) 000;
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-md);
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }

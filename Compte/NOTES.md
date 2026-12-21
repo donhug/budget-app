@@ -228,7 +228,7 @@ Application de gestion de budget mois par mois
 - Les reports et soldes étant CALCULÉS, corriger un mois passé met à jour automatiquement les mois suivants et le solde en cours : avertissement affiché dans la modale d'ajout ET dans la confirmation de suppression.
 - **Menu mobile :** pas de surlignage « Historique » sur un mois passé (CHOIX VOLONTAIRE : le menu mobile est fermé pendant la navigation).
 - **Sidebar :** le mois passé est reconnu avec useMatch("/month/:monthKey"), puis vérifié (isMonthKey + état "past") ; le mois est affiché en sous-titre d'« Historique ».
-- **Ton de l'app :** alternance volontaire du « tu » et du « vous » (cordial et amical).
+- Grille de l'Historique volontairement sobre (21/12) : le solde de chaque mois suffit, pas de pastille animée sur le mois en cours (le contour le signale déjà).
 
 ### Phase 1 — affichage seul
 
@@ -285,23 +285,23 @@ Application de gestion de budget mois par mois
   - **Vente d'actions dans un PEA / CTO : RIEN à saisir.** L'argent reste dans l'enveloppe, le montant versé ne change pas. Surtout pas un retrait + un versement : l'argent passerait par le budget du mois alors qu'il n'en est jamais sorti.
 - **Catalogue** (constants/) : nom, kind, plafond, taux par défaut. Valeurs vérifiées le 13/11/2026 (taux en vigueur du 01/08/2026 au 31/01/2027, prochaine révision le 01/02/2027) :
 
-| Produit | kind | Plafond | Taux par défaut |
-|---|---|---|---|
-| Livret A | livret | 22 950 € | 1,70 % |
-| LDDS | livret | 12 000 € | 1,70 % |
-| LEP | livret | 10 000 € | 2,50 % |
-| Livret Jeune | livret | 1 600 € | 1,70 % (minimum, selon banque) |
-| CEL | livret | 15 300 € | 1,25 % |
-| PEA | placement | 150 000 € (versements) | — |
-| CTO | placement | aucun | — |
-| Assurance-vie | placement | aucun | — |
-| Autre (création manuelle) | au choix | saisi (optionnel) | saisi (optionnel) |
+| Produit                   | kind      | Plafond                | Taux par défaut                |
+| ------------------------- | --------- | ---------------------- | ------------------------------ |
+| Livret A                  | livret    | 22 950 €               | 1,70 %                         |
+| LDDS                      | livret    | 12 000 €               | 1,70 %                         |
+| LEP                       | livret    | 10 000 €               | 2,50 %                         |
+| Livret Jeune              | livret    | 1 600 €                | 1,70 % (minimum, selon banque) |
+| CEL                       | livret    | 15 300 €               | 1,25 %                         |
+| PEA                       | placement | 150 000 € (versements) | —                              |
+| CTO                       | placement | aucun                  | —                              |
+| Assurance-vie             | placement | aucun                  | —                              |
+| Autre (création manuelle) | au choix  | saisi (optionnel)      | saisi (optionnel)              |
 
-  - Hors catalogue : Livret Bleu (= Livret A du Crédit Mutuel, doublon) ; livrets bancaires, super livrets, comptes à terme (plafond / taux selon la banque → création manuelle) ; PEL (versements obligatoires, taux figé à l'ouverture : ne colle pas au modèle de versements libres) ; LEE, PEP, PEAC (rares ou fermés aux nouvelles ouvertures).
-  - Les plafonds changent rarement ; les TAUX changent deux fois par an (février / août) → on met à jour le catalogue et on redéploie ; les comptes du catalogue suivent seuls (voir ci-dessus).
-  - Champs du catalogue en plus : `rateEditable` (true : Livret Jeune) et `ceilingEditable` (true : PEA). Ajouter un produit au taux ou plafond libre = passer un `false` à `true`, sans toucher au JSX.
-  - « Autre » n'est PAS une entrée du catalogue : `<option>` ajoutée à la main après le `.map()`, `catalogId: null` dans le compte.
-  - Compte « Autre » : nom et nature (livret / placement) obligatoires ; plafond et taux optionnels (une enveloppe de liquide n'a ni l'un ni l'autre).
+- Hors catalogue : Livret Bleu (= Livret A du Crédit Mutuel, doublon) ; livrets bancaires, super livrets, comptes à terme (plafond / taux selon la banque → création manuelle) ; PEL (versements obligatoires, taux figé à l'ouverture : ne colle pas au modèle de versements libres) ; LEE, PEP, PEAC (rares ou fermés aux nouvelles ouvertures).
+- Les plafonds changent rarement ; les TAUX changent deux fois par an (février / août) → on met à jour le catalogue et on redéploie ; les comptes du catalogue suivent seuls (voir ci-dessus).
+- Champs du catalogue en plus : `rateEditable` (true : Livret Jeune) et `ceilingEditable` (true : PEA). Ajouter un produit au taux ou plafond libre = passer un `false` à `true`, sans toucher au JSX.
+- « Autre » n'est PAS une entrée du catalogue : `<option>` ajoutée à la main après le `.map()`, `catalogId: null` dans le compte.
+- Compte « Autre » : nom et nature (livret / placement) obligatoires ; plafond et taux optionnels (une enveloppe de liquide n'a ni l'un ni l'autre).
 - **Virement = une opération (ou une règle) avec un `accountId`.** Pas de type "transfer" séparé.
 - **Convention de signes (vue du compte courant) :** valeur négative = versement VERS le livret ; valeur positive = retrait DEPUIS le livret.
 - **Deux soldes distincts :** le solde du mois (compte courant, inchangé) et le solde de chaque livret.
@@ -374,6 +374,8 @@ Avant le merge :
 - [ ] Mouvements en espèces regroupés par mois comme la 1re section (`date.slice(0, 7)` donne la clé de mois)
 - [ ] Statistiques futures : exclure les opérations avec un `accountId` des dépenses / revenus
 - [ ] Mention « compte supprimé » sur une opération dont l'`accountId` ne correspond plus à aucun compte (calculée à l'affichage)
+- [ ] Mini graphique : courbe du solde mois par mois dans la page d'un compte (initialBalance + cumul de getAccountOperationsByMonth), SVG à la main, sans bibliothèque
+- [ ] Plus tard : répartition de l'épargne entre les comptes sur /savings (barre ou donut)
 
 ---
 
@@ -423,6 +425,7 @@ Rapprochement avec le relevé bancaire (07/11/2026) : écart de −218,45 €, s
 3. **Épargne (V1.3) :** phase 1 terminée le 06/12 (démo le 24/11) — merge sur main après le CSS et la vérification sur la preview. Phase 2 : voir la section « V1.3 — Épargne »
 4. **Modèle à dates :** dates et jours, statut calculé, solde à ce jour, origin "adjustment", centimes (si retenu), format version 3, migrateV2toV3 ; ajouter le champ date à la modale des mois passés
 5. **Plus tard :** pointage, import CSV bancaire, ajustement bancaire proposé en début de mois
+6. **Idées retenues (16/12, dans l'ordre) :** objectifs d'épargne (ex. « Vacances : 1 200 € pour juin », jauge, montant mensuel nécessaire) ; catégories d'opérations + statistiques (champ category à prévoir dans la migration v3 pour éviter une v4) ; dashboard (solde du mois, prochain prélèvement, total épargné, écureuil) ; données de démo pour la première visite ; app téléphone (PWA) après la V2 avec backend.
 
 Une étape mergée avant de commencer la suivante. Si ça déborde : mieux vaut une étape solide qu'une étape bâclée.
 Sans code, tout de suite : ajouter l'opération « solde de départ » dans le premier mois.

@@ -11,7 +11,7 @@
 .title {
   margin: 0;
   text-align: center;
-  font-size: 1.5rem;
+  font-size: var(--font-xl);
   color: var(--color-text);
   padding-bottom: var(--space-2);
   border-bottom: 2px solid var(--color-brand);
@@ -30,7 +30,7 @@
   padding: var(--space-3);
   border: 2px solid var(--color-brand);
   border-radius: var(--radius-md);
-  font-size: 1rem;
+  font-size: var(--font-md);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -70,7 +70,7 @@
   border-bottom: none;
 }
 .infoRow dt {
-  font-size: 0.85rem;
+  font-size: var(--font-sm);
   color: var(--color-text-muted);
 }
 .infoRow dd {

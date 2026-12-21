@@ -6,7 +6,7 @@
 .title {
   margin: 0;
   text-align: center;
-  font-size: 1.5rem;
+  font-size: var(--font-xl);
   color: var(--color-text);
   padding-bottom: var(--space-2);
   border-bottom: 2px solid var(--color-brand);
@@ -22,7 +22,7 @@
 .dangerBtn {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -40,7 +40,7 @@
 .dangerBtn {
   border: 1px solid var(--color-expense);
   background-color: var(--color-expense);
-  color: #ffffff;
+  color: var(--color-on-fill);
 }
 .grid {
   display: grid;
@@ -60,7 +60,7 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -110,7 +110,7 @@
   border: 2px solid var(--color-border);
   border-radius: 50%;
   background-color: var(--color-bg);
-  color: #ffffff;
+  color: var(--color-on-fill);
   font-size: 0.7rem;
 }
 .selectable:hover {
@@ -148,14 +148,14 @@
 }
 .accountBalance {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-sm);
   text-align: center;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .bigAmount {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--font-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -184,7 +184,7 @@
 
 .ringValue {
   position: relative;
-  font-size: 0.8rem;
+  font-size: var(--font-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

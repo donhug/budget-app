@@ -1,5 +1,5 @@
 import style from "./TransferModal.module.css";
-import { FaXmark } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 import { useState } from "react";
 import { formatBalance } from "../../utils/format";
 
@@ -78,7 +78,7 @@ function TransferModal({
           onClick={onClose}
           aria-label="Fermer"
         >
-          <FaXmark />
+          <LuX />
         </button>
         <h2 className={style.heading}>{text}</h2>
         <div className={style.field}>
