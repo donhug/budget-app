@@ -1,5 +1,5 @@
 import style from "./PastManualModal.module.css";
-import { FaXmark, FaCircleInfo } from "react-icons/fa6";
+import { LuX, LuInfo } from "react-icons/lu";
 import { useState } from "react";
 
 function PastManualModal({ onSubmit, onClose }) {
@@ -45,11 +45,11 @@ function PastManualModal({ onSubmit, onClose }) {
           onClick={onClose}
           aria-label="Fermer"
         >
-          <FaXmark />
+          <LuX />
         </button>
         <h2 className={style.heading}>Ajouter une opération ponctuelle</h2>
         <div className={style.warning}>
-          <FaCircleInfo />
+          <LuInfo />
           <p>
             Ajouter une opération dans un mois passé change le solde de ce mois,
             des mois suivants et du mois en cours.

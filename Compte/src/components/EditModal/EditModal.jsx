@@ -2,7 +2,7 @@ import style from "./EditModal.module.css";
 import { useState } from "react";
 import MonthPicker from "../MonthPicker/MonthPicker";
 import { getCurrentMonth, getNextMonth } from "../../utils/dates";
-import { FaXmark } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 
 function EditModal({ rule, onClose, onSubmit }) {
   const [label, setLabel] = useState(rule.label);
@@ -66,7 +66,7 @@ function EditModal({ rule, onClose, onSubmit }) {
     <div className={style.overlay}>
       <div className={style.modal}>
         <button className={style.closeBtn} type="button" onClick={onClose}>
-          <FaXmark />
+          <LuX />
         </button>
         <h2 className={style.heading}>Modifier la règle</h2>
         <div className={style.field}>

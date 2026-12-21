@@ -1,5 +1,5 @@
 import style from "./ScrollBubble.module.css";
-import { FaFloppyDisk, FaArrowUp } from "react-icons/fa6";
+import { LuSave, LuArrowUp } from "react-icons/lu";
 import { useEffect, useRef, useState } from "react";
 function ScrollBubble() {
   const save = "Vers la sauvegarde";
@@ -30,7 +30,7 @@ function ScrollBubble() {
         aria-label={!isAtBottom ? save : top}
         onClick={handleClick}
       >
-        {!isAtBottom ? <FaFloppyDisk /> : <FaArrowUp />}
+        {!isAtBottom ? <LuSave /> : <LuArrowUp />}
 
         <span className={style.label}>{!isAtBottom ? save : top}</span>
       </button>

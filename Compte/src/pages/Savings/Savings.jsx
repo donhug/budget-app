@@ -2,7 +2,7 @@ import style from "./Savings.module.css";
 import CreateAccountModal from "../../components/CreateAccountModal/CreateAccountModal";
 import { useState, useMemo } from "react";
 import { Link } from "react-router";
-import { FaPlus, FaCheck } from "react-icons/fa6";
+import { LuPlus, LuCheck } from "react-icons/lu";
 import { getAccounts, setAccounts } from "../../services/storage";
 import { useBudgetVersion } from "../../hooks/useBudgetVersion";
 import {
@@ -160,7 +160,7 @@ function Savings() {
               onClick={() => handleToggleSelected(account.id)}
             >
               <span className={style.checkMark} aria-hidden="true">
-                {isSelected && <FaCheck />}
+                {isSelected && <LuCheck />}
               </span>
               {tileContent}
             </button>
@@ -172,7 +172,7 @@ function Savings() {
           onClick={() => setIsModalOpen(true)}
           disabled={isDeleteMode}
         >
-          <FaPlus className={style.addIcon} />
+          <LuPlus className={style.addIcon} />
           Ajouter un compte ou une épargne
         </button>
       </div>

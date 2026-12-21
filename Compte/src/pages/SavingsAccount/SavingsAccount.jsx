@@ -11,7 +11,7 @@ import {
 } from "../../services/savings";
 import { useBudgetVersion } from "../../hooks/useBudgetVersion";
 import { formatBalance } from "../../utils/format";
-import { FaArrowDown, FaArrowUp } from "react-icons/fa6";
+import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 import TransferModal from "../../components/TransferModal/TransferModal";
 import { getCurrentMonth, getToday } from "../../utils/dates";
 import { getOperations, setOperations } from "../../services/storage";
@@ -95,7 +95,7 @@ function SavingsAccount() {
             className={`${style.actionBtn} ${style.secondary}`}
             onClick={() => setTransferMode("deposit")}
           >
-            <FaArrowDown />
+            <LuArrowDown />
             {isCash ? "Retrait au distributeur" : "Versement"}
           </button>
           <button
@@ -103,7 +103,7 @@ function SavingsAccount() {
             className={`${style.actionBtn} ${style.secondary}`}
             onClick={() => setTransferMode("withdraw")}
           >
-            <FaArrowUp />
+            <LuArrowUp />
             {isCash ? "Dépôt à la banque" : "Retrait"}
           </button>
           {account.kind === "cash" && (
@@ -113,7 +113,7 @@ function SavingsAccount() {
                 className={`${style.actionBtn} ${style.secondary}`}
                 onClick={() => setTransferMode("spend")}
               >
-                <FaArrowUp />
+                <LuArrowUp />
                 Dépense
               </button>
               <button
@@ -121,7 +121,7 @@ function SavingsAccount() {
                 className={`${style.actionBtn} ${style.secondary}`}
                 onClick={() => setTransferMode("receive")}
               >
-                <FaArrowDown />
+                <LuArrowDown />
                 Entrée
               </button>
             </>

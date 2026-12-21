@@ -1,6 +1,6 @@
 import styles from "./PastMonths.module.css";
 import { useState } from "react";
-import { FaPlus } from "react-icons/fa6";
+import { LuPlus } from "react-icons/lu";
 import { useParams, Navigate } from "react-router";
 import {
   getCurrentMonth,
@@ -75,7 +75,7 @@ function PastMonths() {
           isFirstMonth={isFirstMonth}
         />
         <button className={styles.addBtn} onClick={() => setIsModalOpen(true)}>
-          <FaPlus /> Ajouter
+          <LuPlus /> Ajouter
         </button>
       </div>
       <div className={styles.listsGrid}>

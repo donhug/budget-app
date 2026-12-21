@@ -1,7 +1,7 @@
 import style from "./MonthPicker.module.css";
 import { MONTHS } from "../../constants/months";
 import { getYearsOption, parseMonthKey, toMonthKey } from "../../utils/dates";
-import { FaChevronDown } from "react-icons/fa6";
+import { LuChevronDown } from "react-icons/lu";
 
 function MonthPicker({ value, onChange }) {
   const { year, month } = parseMonthKey(value);
@@ -27,7 +27,7 @@ function MonthPicker({ value, onChange }) {
             </option>
           ))}
         </select>
-        <FaChevronDown className={style.chevron} />
+        <LuChevronDown className={style.chevron} />
       </div>
 
       <div className={style.selectWrapper}>
@@ -46,7 +46,7 @@ function MonthPicker({ value, onChange }) {
             </option>
           ))}
         </select>
-        <FaChevronDown className={style.chevron} />
+        <LuChevronDown className={style.chevron} />
       </div>
     </div>
   );
